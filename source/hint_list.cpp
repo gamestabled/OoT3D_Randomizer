@@ -17,6 +17,42 @@
 // '{}' indicate sound effect IDs in hex.
 
 std::array<HintText, KEY_ENUM_MAX> HintText::table;
+
+// List of hints that must be duplicates of other hints.
+static std::pair<HintKey, HintKey> sHintDuplicates[] = {
+    std::pair(BUY_DEKU_NUT_5, DEKU_NUTS_5),
+    std::pair(BUY_ARROWS_30, ARROWS_30),
+    std::pair(BUY_ARROWS_50, ARROWS_30),
+    std::pair(BUY_BOMBS_525, BOMBS_5),
+    std::pair(BUY_DEKU_NUT_10, DEKU_NUTS_10),
+    std::pair(BUY_DEKU_STICK_1, DEKU_STICK_1),
+    std::pair(BUY_BOMBS_10, BOMBS_10),
+    std::pair(BUY_FISH, BOTTLE_WITH_FISH),
+    std::pair(BUY_RED_POTION_30, BOTTLE_WITH_RED_POTION),
+    std::pair(BUY_GREEN_POTION, BOTTLE_WITH_GREEN_POTION),
+    std::pair(BUY_BLUE_POTION, BOTTLE_WITH_BLUE_POTION),
+    std::pair(BUY_HYLIAN_SHIELD, HYLIAN_SHIELD),
+    std::pair(BUY_DEKU_SHIELD, DEKU_SHIELD),
+    std::pair(BUY_GORON_TUNIC, GORON_TUNIC),
+    std::pair(BUY_ZORA_TUNIC, ZORA_TUNIC),
+    std::pair(BUY_HEART, RECOVERY_HEART),
+    std::pair(BUY_BOMBCHU_10, BOMBCHU_10),
+    std::pair(BUY_BOMBCHU_20, BOMBCHU_20),
+    std::pair(BUY_BOMBCHU_5, BOMBCHU_5),
+    std::pair(BUY_DEKU_SEEDS_30, DEKU_SEEDS_30),
+    std::pair(SOLD_OUT, NONE),
+    std::pair(BUY_BLUE_FIRE, BOTTLE_WITH_BLUE_FIRE),
+    std::pair(BUY_BOTTLE_BUG, BOTTLE_WITH_BUGS),
+    std::pair(BUY_POE, BOTTLE_WITH_BIG_POE),
+    std::pair(BUY_FAIRYS_SPIRIT, BOTTLE_WITH_FAIRY),
+    std::pair(BUY_ARROWS_10, ARROWS_10),
+    std::pair(BUY_BOMBS_20, BOMBS_20),
+    std::pair(BUY_BOMBS_30, BOMBS_20),
+    std::pair(BUY_BOMBS_535, BOMBS_5),
+    std::pair(BUY_RED_POTION_40, BOTTLE_WITH_RED_POTION),
+    std::pair(BUY_RED_POTION_50, BOTTLE_WITH_RED_POTION),
+};
+
 void HintText::InitTable() {
     InitTable_Base();
     InitTable_Sometimes();
@@ -53,6 +89,10 @@ void HintText::InitTable() {
     InitTable_Exclude_IceCavern();
     InitTable_Exclude_GerudoTrainingGround();
     InitTable_Exclude_GanonsCastle();
+
+    for (std::pair<HintKey, HintKey> pair : sHintDuplicates) {
+        HintText::table[pair.first] = HintText::table[pair.second];
+    }
 }
 
 s32 StonesRequiredBySettings() {
