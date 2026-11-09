@@ -13,7 +13,6 @@
 #include <3ds.h>
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -332,6 +331,23 @@ class Menu {
 };
 
 namespace Settings {
+
+template <typename T, size_t N, typename Func>
+static std::vector<Option*> mapArrayToOptions(const T (&array)[N], Func mapper) {
+    static std::vector<Option> optionObjects;
+    optionObjects.reserve(N);
+    std::vector<Option*> optionPointers = {};
+    for (T elem : array) {
+        Option opt = mapper(elem);
+        optionObjects.push_back(std::move(opt));
+        optionPointers.push_back(&optionObjects.back());
+    }
+    return optionPointers;
+}
+
+std::vector<std::string> NumOpts(int min, int max, int step = 1, std::string textBefore = {},
+                                 std::string textAfter = {});
+std::vector<std::string> MultiVecOpts(std::vector<std::vector<std::string>> optionsVector);
 void UpdateSettings();
 SettingsContext FillContext();
 void InitSettings();
@@ -358,6 +374,7 @@ std::string TitleId();
 extern std::string seed;
 extern std::array<u8, 5> hashIconIndexes;
 
+extern Option RandomizeOpen;
 extern Option OpenForest;
 extern Option OpenKakariko;
 extern Option OpenDoorOfTime;
@@ -374,6 +391,7 @@ extern Option BridgeHeartCount;
 extern Option RandomGanonsTrials;
 extern Option GanonsTrialsCount;
 
+extern Option RandomizeWorld;
 extern Option StartingAge;
 extern u8 ResolvedStartingAge;
 extern Option ShuffleEntrances;
@@ -395,14 +413,30 @@ extern Option BombchusInLogic;
 extern Option AmmoDrops;
 extern Option HeartDropRefill;
 extern Option MQDungeonCount;
+extern u8 MQSet;
+extern bool DungeonModesKnown[DUNGEON_COUNT];
 extern Option SetDungeonTypes;
+extern Option MQDeku;
+extern Option MQDodongo;
+extern Option MQJabu;
+extern Option MQForest;
+extern Option MQFire;
+extern Option MQWater;
+extern Option MQSpirit;
+extern Option MQShadow;
+extern Option MQBotW;
+extern Option MQIceCavern;
+extern Option MQGTG;
+extern Option MQCastle;
 extern Option TriforceHunt;
 extern Option TriforcePiecesTotal;
 extern Option TriforcePiecesRequired;
 extern Option Enemizer;
 extern Option EnemizerListToggle;
 extern std::vector<Option*> enemizerListOptions;
+extern Menu enemizerListMenu;
 
+extern Option RandomizeShuffle;
 extern Option ShuffleRewards;
 extern Option LinksPocketItem;
 extern Option ShuffleSongs;
@@ -428,6 +462,7 @@ extern Option ShuffleRupees;
 extern Option ShuffleRecoveryHearts;
 extern Option ShuffleBigPoes;
 
+extern Option RandomizeDungeon;
 extern Option MapsAndCompasses;
 extern Option Keysanity;
 extern Option GerudoKeys;
@@ -512,9 +547,11 @@ extern Option FreeCamera;
 extern Option RandomGsLocations;
 extern Option GsLocGuaranteeNew;
 extern Option RandomSongNotes;
+extern Option FrogSongTimeMult;
 extern bool HasNightStart;
 
 extern Option FaroresWindAnywhere;
+extern Option AgeItemsToggle;
 extern Option AgeItemsInLogic;
 extern Option StickAsAdult;
 extern Option BoomerangAsAdult;
@@ -613,6 +650,10 @@ extern Option StartingOcarinaButtonR;
 extern Option StartingOcarinaButtonX;
 extern Option StartingOcarinaButtonY;
 extern Option StartingOcarinaButtonA;
+
+extern Menu startingInventory;
+extern Menu startingEnemySouls;
+extern Menu startingOcarinaButtons;
 
 // Logic Settings
 extern Option Logic;
@@ -798,6 +839,7 @@ extern Option ChosenSimpleMode;
 extern Option BombchuTrailInnerColor;
 extern Option BombchuTrailOuterColor;
 extern Option BombchuTrailDuration;
+extern Option GanonBloodColor;
 extern std::string finalChildTunicColor;
 extern std::string finalKokiriTunicColor;
 extern std::string finalGoronTunicColor;
@@ -824,6 +866,7 @@ extern Option ColoredBossKeys;
 extern Option MirrorWorld;
 extern Option BetaSoldOut;
 extern Option SoullessEnemiesLook;
+extern Option SoullessColor;
 
 extern Option ShuffleMusic;
 extern Option ShuffleBGM;
@@ -860,12 +903,42 @@ extern std::vector<Option*> startingOtherOptions;
 extern std::vector<Option*> trickOptions;
 extern std::vector<Option*> glitchCategories;
 extern std::vector<Option*> miscGlitches;
+extern std::vector<Option*> dungeonOptions;
+extern std::vector<Option*> keyRingOptions;
+extern std::vector<Option*> miscOptions;
+extern std::vector<Option*> gameplayOptions;
+extern std::vector<Option*> itemUsabilityOptions;
+extern std::vector<Option*> multiplayerOptions;
+extern std::vector<Option*> openOptions;
+extern std::vector<Option*> worldOptions;
+extern std::vector<Option*> shuffleOptions;
+extern std::vector<Option*> shuffleDungeonItemOptions;
+extern std::vector<Option*> timesaverOptions;
+extern std::vector<Option*> itemPoolOptions;
+extern std::vector<Option*> preferenceOptions;
+extern std::vector<Option*> ingameDefaultOptions;
+extern std::vector<Option*> logicOptions;
 
 extern std::vector<Menu*> startingInventoryOptions;
 extern std::vector<Menu*> detailedLogicOptions;
+extern std::vector<Menu*> settingsPresetItems;
+extern std::vector<Menu*> glitchOptions;
+extern std::vector<Menu*> personalizationOptions;
 
 extern std::vector<Menu*> mainMenu;
 
 extern std::vector<std::pair<Option*, u8>> racingOverrides;
 extern std::vector<std::pair<Option*, u8>> vanillaLogicOverrides;
+
+extern const u16 tunicRainbow;
+extern const u16 tunicSameAsKokiri;
+extern const u16 naviRainbow;
+extern const u16 naviSameAsInner;
+extern const u16 trailRainbow;
+extern const u16 trailSameAsInner;
+
+extern Color_RGBA8 finalBoomerangColor;
+extern Color_RGBA8 finalGanonBloodColor;
+extern Color_RGBA8 finalSoullessColor;
+
 } // namespace Settings
