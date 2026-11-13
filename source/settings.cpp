@@ -34,6 +34,10 @@ std::array<s32, 9> rDungeonRewardOverrides{};
 u8 PlayOption;
 u8 Region;
 
+const std::vector<std::string_view> GlitchDifficulties{
+    "Disabled", "Novice", "Intermediate", "Advanced", "Expert", "Hero",
+};
+
 std::vector<std::string> NumOpts(int min, int max, int step /*= 1*/, std::string textBefore /*= {}*/,
                                  std::string textAfter /*= {}*/) {
     std::vector<std::string> options;

@@ -253,60 +253,68 @@ static std::vector<std::string> soullessColorOptionNames = {
     "Pink",
 };
 
-static std::vector<std::string_view> cosmeticDescriptions = {
-    RANDOM_CHOICE_DESC,
-    RANDOM_COLOR_DESC,
-    CUSTOM_COLOR_DESC,
-    "This will only affect the color on Link's model.",
+static std::vector<Description> baseCosmeticDescriptions = {
+    randomChoiceDesc,
+    randomColorDesc,
+    customColorDesc,
 };
+
+static std::vector<Description> ColorDescriptions(Description newDesc) {
+    auto copy = baseCosmeticDescriptions;
+    copy.push_back(newDesc);
+    return copy;
+}
+
+static std::vector<Description> linkModelColorDescriptions = ColorDescriptions(linkModelColorDesc);
+static std::vector<Description> naviColorDescriptions = ColorDescriptions(naviColorsDesc);
 
 Option CustomTunicColors = Option::Bool("Custom Tunic Colors", //
     { "Off", "On" }, { "" }, //
     OptionCategory::Cosmetic);
 Option ChildTunicColor = Option::U8(2, "Child Tunic Color", //
-    childTunicOptions, cosmeticDescriptions, //
+    childTunicOptions, linkModelColorDescriptions, //
     OptionCategory::Cosmetic, tunicSameAsKokiri);
 Option KokiriTunicColor = Option::U8(2, "Kokiri Tunic Color", //
-    tunicOptions, cosmeticDescriptions, //
+    tunicOptions, linkModelColorDescriptions, //
     OptionCategory::Cosmetic, 3); // Kokiri Green
 Option GoronTunicColor = Option::U8(2, "Goron Tunic Color", //
-    tunicOptions, cosmeticDescriptions, //
+    tunicOptions, linkModelColorDescriptions, //
     OptionCategory::Cosmetic, 4); // Goron Red
 Option ZoraTunicColor = Option::U8(2, "Zora Tunic Color", //
-    tunicOptions, cosmeticDescriptions, //
+    tunicOptions, linkModelColorDescriptions, //
     OptionCategory::Cosmetic, 5); // Zora Blue
 Option SilverGauntletsColor = Option::U8("Silver Gauntlets Color", //
-    gauntletOptions, cosmeticDescriptions, //
+    gauntletOptions, linkModelColorDescriptions, //
     OptionCategory::Cosmetic, 3); // Silver
 Option GoldGauntletsColor = Option::U8("Gold Gauntlets Color", //
-    gauntletOptions, cosmeticDescriptions, //
+    gauntletOptions, linkModelColorDescriptions, //
     OptionCategory::Cosmetic, 4); // Gold
 Option CustomNaviColors = Option::Bool("Custom Navi Colors", //
     { "Off", "On" }, { "" }, //
     OptionCategory::Cosmetic);
 Option IdleNaviInnerColor = Option::U8(2, "Idle (Inner)", //
-    naviInnerOptionNames, { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, naviColorsDesc }, //
+    naviInnerOptionNames, naviColorDescriptions, //
     OptionCategory::Cosmetic, 3); // White
 Option NPCNaviInnerColor = Option::U8(2, "On NPC (Inner)", //
-    naviInnerOptionNames, { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, naviColorsDesc }, //
+    naviInnerOptionNames, naviColorDescriptions, //
     OptionCategory::Cosmetic, 5); // Light Blue
 Option EnemyNaviInnerColor = Option::U8(2, "On Enemy (Inner)", //
-    naviInnerOptionNames, { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, naviColorsDesc }, //
+    naviInnerOptionNames, naviColorDescriptions, //
     OptionCategory::Cosmetic, 6); // Yellow
 Option PropNaviInnerColor = Option::U8(2, "On Prop (Inner)", //
-    naviInnerOptionNames, { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, naviColorsDesc }, //
+    naviInnerOptionNames, naviColorDescriptions, //
     OptionCategory::Cosmetic, 4); // Green
 Option IdleNaviOuterColor = Option::U8(2, "Idle (Outer)", //
-    naviOuterOptionNames, { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, naviColorsDesc }, //
+    naviOuterOptionNames, naviColorDescriptions, //
     OptionCategory::Cosmetic, naviSameAsInner);
 Option NPCNaviOuterColor = Option::U8(2, "On NPC (Outer)", //
-    naviOuterOptionNames, { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, naviColorsDesc }, //
+    naviOuterOptionNames, naviColorDescriptions, //
     OptionCategory::Cosmetic, naviSameAsInner);
 Option EnemyNaviOuterColor = Option::U8(2, "On Enemy (Outer)", //
-    naviOuterOptionNames, { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, naviColorsDesc }, //
+    naviOuterOptionNames, naviColorDescriptions, //
     OptionCategory::Cosmetic, naviSameAsInner);
 Option PropNaviOuterColor = Option::U8(2, "On Prop (Outer)", //
-    naviOuterOptionNames, { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, naviColorsDesc }, //
+    naviOuterOptionNames, naviColorDescriptions, //
     OptionCategory::Cosmetic, naviSameAsInner);
 Option CustomTrailEffects = Option::Bool("Custom Trail Effects", //
     { "Off", "On" }, { "" }, //
@@ -316,42 +324,32 @@ Option ChosenSimpleMode = Option::Bool(2, "Draw simple texture", //
     OptionCategory::Cosmetic);
 Option SwordTrailInnerColor = Option::U8(2, "Sword (Inner Color)", //
     weaponTrailInnerOptionNames,
-    { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC,
-        "Select the color that appears from the base\nof the sword." }, //
+    ColorDescriptions(swordTrailInnerColorDesc), //
     OptionCategory::Cosmetic, 3); // White
 Option SwordTrailOuterColor = Option::U8(2, "Sword (Outer Color)", //
     weaponTrailOuterOptionNames,
-    { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC,
-        "Select the color that appears from the tip\nof the sword." }, //
+    ColorDescriptions(swordTrailOuterColorDesc), //
     OptionCategory::Cosmetic, trailSameAsInner);
 Option SwordTrailDuration = Option::U8(2, "Sword (Duration)", //
-    swordTrailDurationOptionNames,
-    { "Select the duration for sword trails.\n\n"
-      "If too many trails are on screen, the duration\nmay be capped at Long for some of them." }, //
+    swordTrailDurationOptionNames, { swordTrailDurationDesc }, //
     OptionCategory::Cosmetic, TRAILDURATION_VANILLA);
 Option BoomerangTrailColor = Option::U8(2, "Boomerang (Color)", //
-    weaponTrailInnerOptionNames,
-    { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, "Select the color for boomerang trails." }, //
+    weaponTrailInnerOptionNames, ColorDescriptions(boomerangTrailColorDesc), //
     OptionCategory::Cosmetic, 8); // Yellow
 Option BoomerangTrailDuration = Option::U8(2, "Boomerang (Duration)", //
-    rangTrailDurationOptionNames, { "Select the duration for boomerang trails." }, //
+    rangTrailDurationOptionNames, { boomerangTrailDurationDesc }, //
     OptionCategory::Cosmetic, TRAILDURATION_VANILLA);
 Option BombchuTrailInnerColor = Option::U8(2, "Bombchu (Inner Color)", //
-    weaponTrailInnerOptionNames,
-    { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC,
-        "Select the color for the center of the\nbombchu trail." }, //
+    weaponTrailInnerOptionNames, ColorDescriptions({ bombchuTrailInnerColorDesc }), //
     OptionCategory::Cosmetic, 5); // Red
 Option BombchuTrailOuterColor = Option::U8(2, "Bombchu (Outer Color)", //
-    weaponTrailOuterOptionNames,
-    { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC,
-        "Select the color for the sides of the\nbombchu trail." }, //
+    weaponTrailOuterOptionNames, ColorDescriptions({ bombchuTrailOuterColorDesc }), //
     OptionCategory::Cosmetic, trailSameAsInner);
 Option BombchuTrailDuration = Option::U8(2, "Bombchu (Duration)", //
-    chuTrailDurationOptionNames, { "Select the duration for bombchu trails." }, //
+    chuTrailDurationOptionNames, { bombchuTrailDurationDesc }, //
     OptionCategory::Cosmetic, TRAILDURATION_VANILLA);
 Option GanonBloodColor = Option::U8("Ganon/dorf Blood Color", //
-    ganonBloodOptionNames,
-    { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, "Select the color of Ganondorf and Ganon's blood." }, //
+    ganonBloodOptionNames, ColorDescriptions(ganonBloodColorDesc), //
     OptionCategory::Cosmetic, 3); // Vanilla Green
 std::string finalChildTunicColor = ChildTunicColor.GetSelectedOptionText();
 std::string finalKokiriTunicColor = KokiriTunicColor.GetSelectedOptionText();
@@ -394,7 +392,7 @@ Option SoullessEnemiesLook = Option::U8("Soulless Enemies Look", //
         soullessFlashingDesc }, //
     OptionCategory::Cosmetic, SOULLESSLOOK_TEXTURELESS);
 Option SoullessColor = Option::U8(2, "Soulless Color", soullessColorOptionNames, //
-    { RANDOM_CHOICE_DESC, RANDOM_COLOR_DESC, CUSTOM_COLOR_DESC, "Select the color of soulless enemies." }, //
+    ColorDescriptions(soullessColorDesc), //
     OptionCategory::Cosmetic, 3); // Black
 Color_RGBA8 finalSoullessColor;
 

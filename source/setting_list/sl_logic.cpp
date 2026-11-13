@@ -131,7 +131,7 @@ Option ToggleAllTricks = Option::U8("All Tricks", //
     OptionCategory::Toggle);
 
 // Function to make defining logic tricks easier to read
-Option LogicTrick(std::string setting, std::string_view description) {
+Option LogicTrick(std::string setting, Description description) {
     return Option::Bool(1, setting, { "Disabled", "Enabled" }, { description });
 }
 
