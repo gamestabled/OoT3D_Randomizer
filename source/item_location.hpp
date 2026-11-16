@@ -1,7 +1,7 @@
 #pragma once
 
 #include "category.hpp"
-#include "hint_list.hpp"
+#include "hints.hpp"
 #include "item.hpp"
 #include "keys.hpp"
 #include "settings.hpp"

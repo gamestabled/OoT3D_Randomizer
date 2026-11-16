@@ -1109,14 +1109,14 @@ void CreateAlwaysIncludedMessages() {
 
     for (ItemKey soulKey = SOUL_ITEM_POE; soulKey <= SOUL_ITEM_GANON; soulKey++) {
         Text soulText = Text{ "You got #", "Vous obtenez #", "¡Has obtenido #", "Hai ottenuto #", "Du hast #" } +
-                        hintTable[soulKey].GetClear() + "#!";
+                        Hint(soulKey).GetClear() + "#!";
 
         CreateMessageFromTextObject(0x9450 + soulKey - SOUL_ITEM_POE, 0, 2, 3, soulText.AddColorsAndFormat({ QM_RED }));
     }
 
     for (ItemKey key = OCA_BUTTON_ITEM_L; key <= OCA_BUTTON_ITEM_A; key++) {
         Text text = Text{ "You got #", "Vous obtenez #", "¡Has obtenido #", "Hai ottenuto #", "Du hast #" } +
-                    hintTable[key].GetClear() + "#!";
+                    Hint(key).GetClear() + "#!";
 
         CreateMessageFromTextObject(0x93F0 + key - OCA_BUTTON_ITEM_L, 0, 2, 3, text.AddColorsAndFormat({ QM_RED }));
     }

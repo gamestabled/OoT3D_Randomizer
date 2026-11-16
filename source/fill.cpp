@@ -5,7 +5,6 @@
 #include "dungeon.hpp"
 #include "enemizer.hpp"
 #include "entrance.hpp"
-#include "hint_list.hpp"
 #include "hints.hpp"
 #include "item_location.hpp"
 #include "item_pool.hpp"

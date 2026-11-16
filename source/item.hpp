@@ -1,6 +1,6 @@
 #pragma once
 
-#include "hint_list.hpp"
+#include "hints.hpp"
 #include "keys.hpp"
 #include "settings.hpp"
 

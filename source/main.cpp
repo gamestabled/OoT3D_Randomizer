@@ -1,5 +1,5 @@
 #include "enemizer.hpp"
-#include "hint_list.hpp"
+#include "hints.hpp"
 #include "item.hpp"
 #include "item_location.hpp"
 #include "location_access.hpp"
@@ -12,7 +12,7 @@
 
 int main() {
     GfxInit();
-    HintTable_Init();
+    HintText::InitTable();
     Item::InitTable();
     ItemLocation::InitTable();
     Enemizer::InitEnemyTypes();
