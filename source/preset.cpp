@@ -7,6 +7,7 @@
 #include "utils.hpp"
 
 #include <3ds.h>
+#include <3ds/services/fs.h>
 #include <array>
 #include <cstdio>
 #include <cstdlib>

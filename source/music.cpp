@@ -7,6 +7,7 @@
 #include "sound_archive.hpp"
 
 #include <3ds.h>
+#include <3ds/services/fs.h>
 #include <cstdlib>
 #include <filesystem>
 #include <functional>

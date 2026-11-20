@@ -2,7 +2,8 @@
 #define _EXTDATA_H_
 
 #include "3ds/result.h"
-#include "3ds/services/fs.h"
+
+#include <3ds/services/fs.h>
 
 #define EXTDATA_MAXFILESIZE (1 << 20)
 
