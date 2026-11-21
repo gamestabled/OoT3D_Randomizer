@@ -34,36 +34,6 @@ Text::Text(std::string generic) {
     }
 }
 
-Text::Text(std::string english, std::string french, std::string spanish, std::string italian, std::string german)
-    : Text({
-          .english = english,
-          .french  = french,
-          .spanish = spanish,
-          .italian = italian,
-          .german  = german,
-      }) {
-}
-
-Text::Text(std::string NAenglish, std::string NAfrench, std::string NAspanish, std::string EURenglish,
-           std::string EURfrench, std::string EURspanish, std::string italian, std::string german)
-    : Text({
-          .english{
-              .NA  = NAenglish,
-              .EUR = NAfrench,
-          },
-          .french{
-              .NA  = NAspanish,
-              .EUR = EURenglish,
-          },
-          .spanish{
-              .NA  = EURfrench,
-              .EUR = EURspanish,
-          },
-          .italian = italian,
-          .german  = german,
-      }) {
-}
-
 Text& Text::operator+=(const std::string& rightStr) {
     for (std::string* str : GetTranslationsArray()) {
         *str += rightStr;
