@@ -5,6 +5,7 @@
 #include "location_access.hpp"
 #include "menu.hpp"
 #include "music.hpp"
+#include "shops.hpp"
 
 #include <3ds.h>
 
@@ -16,6 +17,7 @@ int main() {
     Item::InitTable();
     ItemLocation::InitTable();
     Enemizer::InitEnemyTypes();
+    InitTrickNames();
     MenuInit();
 
     u64 initialHoldTime = svcGetSystemTick();

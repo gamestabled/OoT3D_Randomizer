@@ -1,0 +1,757 @@
+#include "shops.hpp"
+
+#include "s_item.h"
+
+// Names for individual upgrades, in case progressive names are replaced
+void InitTrickNames_UnimplementedItems(void) {
+    trickNameTable[GI_HOOKSHOT] = {
+        Text({
+            .english = "Grappling Hook",
+            .french  = "Grappin-griffe",
+            .spanish = "Gancho lanzable",
+            .german  = "Enterhaken",
+        }),
+        Text({
+            .english = "Clawshot",
+            .french  = "Lance-chaîne",
+            .spanish = "Zarpa",
+            .german  = "Greifhaken",
+        }),
+        Text({
+            .english = "Gripshot",
+            .french  = "Grappince",
+            .spanish = "Enganchador",
+            .german  = "Tauschhaken",
+        }),
+    };
+    trickNameTable[GI_LONGSHOT] = {
+        Text({
+            .english = "Longshot, no strings attached",
+            .french  = "Grappin sans attrape",
+            .spanish = "Gancho lanzable más largo",
+            .german  = "Enterhaken, Umtausch ausgeschlossen",
+        }),
+        Text({
+            .english = "Double Clawshot",
+            .french  = "Double-grappin",
+            .spanish = "Superzarpa",
+            .german  = "Doppelhaken",
+        }),
+        Text({
+            .english = "Switch Hook",
+            .french  = "Great grappin",
+            .spanish = "Gancho chulo",
+            .german  = "Tauschhaken",
+        }),
+    };
+    trickNameTable[GI_BOMB_BAG_20] = {
+        Text({
+            .english = "Bomb Capacity (20)",
+            .french  = "Capacité de bombes (20)",
+            .spanish = "Bolsa de bombas (contiene 20)",
+            .german  = "Bomben-Kapazität (20)",
+        }),
+        Text({
+            .english = "Bronze Bomb Bag",
+            .french  = "Sac de bombes de bronze",
+            .spanish = "Saco de bronce de bombas",
+            .german  = "Bronzene Bombentasche",
+        }),
+        Text({
+            .english = "Small Bomb Bag",
+            .french  = "Petit sac de bombes",
+            .spanish = "Zurrón de bombas pequeño",
+            .german  = "Kleine Bombentasche",
+        }),
+    };
+    trickNameTable[GI_BOMB_BAG_30] = {
+        Text({
+            .english = "Bomb Capacity (30)",
+            .french  = "Capacité de bombes (30)",
+            .spanish = "Bolsa de bombas (contiene 30)",
+            .german  = "Bomben-Kapazität (30)",
+        }),
+        Text({
+            .english = "Silver Bomb Bag",
+            .french  = "Sac de bombes d'argent",
+            .spanish = "Saco plateado de bombas",
+            .german  = "Silberne Bombentasche",
+        }),
+        Text({
+            .english = "Medium Bomb Bag",
+            .french  = "Sac de bombes moyen",
+            .spanish = "Zurrón de bombas mediano",
+            .german  = "Mittlere Bombentasche",
+        }),
+    };
+    trickNameTable[GI_BOMB_BAG_40] = {
+        Text({
+            .english = "Bomb Capacity (40)",
+            .french  = "Capacité de bombes (40)",
+            .spanish = "Bolsa de bombas (contiene 40)",
+            .german  = "Bomben-Kapazität (40)",
+        }),
+        Text({
+            .english = "Golden Bomb Bag",
+            .french  = "Sac de bombes d'or",
+            .spanish = "Saco dorado de bombas",
+            .german  = "Goldene Bombentasche",
+        }),
+        Text({
+            .english = "Large Bomb Bag",
+            .french  = "Gros sac de bombes",
+            .spanish = "Zurrón de bombas grande",
+            .german  = "Gigantische Bombentasche",
+        }),
+    };
+    trickNameTable[GI_BOW] = {
+        Text({
+            .english = "Bow",
+            .french  = "Arc",
+            .spanish = "Arco del Hada",
+            .german  = "Bogen",
+        }),
+        Text({
+            .english = "Hero's Bow",
+            .french  = "Arc du héros",
+            .spanish = "Arco del héroe",
+            .german  = "Heroenbogen",
+        }),
+        Text({
+            .english = "Small Quiver",
+            .french  = "Petit carquois",
+            .spanish = "Saco de flechas pequeño",
+            .german  = "Kleiner Köcher",
+        }),
+    };
+    trickNameTable[GI_QUIVER_40] = {
+        Text({
+            .english = "Arrow Capacity (40)",
+            .french  = "Capacité de flèches (40)",
+            .spanish = "Capacidad de flechas (40)",
+            .german  = "Pfeil-Kapazität (40)",
+        }),
+        Text({
+            .english = "Silver Quiver",
+            .french  = "Carquois d'argent",
+            .spanish = "Carcaj plateado",
+            .german  = "Silberner Köcher",
+        }),
+        Text({
+            .english = "Medium Quiver",
+            .french  = "Carquois moyen",
+            .spanish = "Saco de flechas mediano",
+            .german  = "Mittlerer Köcher",
+        }),
+    };
+    trickNameTable[GI_QUIVER_50] = {
+        Text({
+            .english = "Arrow Capacity (50)",
+            .french  = "Capacité de flèches (50)",
+            .spanish = "Capacidad de flechas (50)",
+            .german  = "Pfeil-Kapazität (50)",
+        }),
+        Text({
+            .english = "Golden Quiver",
+            .french  = "Carquois d'or",
+            .spanish = "Carcaj dorado",
+            .german  = "Goldener Köcher",
+        }),
+        Text({
+            .english = "Large Quiver",
+            .french  = "Gros carquois",
+            .spanish = "Saco de flechas grande",
+            .german  = "Gigantischer Köcher",
+        }),
+    };
+    trickNameTable[GI_SLINGSHOT] = {
+        Text({
+            .english = "Slingshot",
+            .french  = "Lance-pierre",
+            .spanish = "Tirachinas del Hada",
+            .german  = "Schleuder",
+        }),
+        Text({
+            .english = "Scattershot",
+            .french  = "Lance-pierre rafale",
+            .spanish = "Tirachinas múltiple",
+            .german  = "Zwille",
+        }),
+        Text({
+            .english = "Small Seed Satchel",
+            .french  = "Petit sac de graines",
+            .spanish = "Bolsa de semillas pequeña",
+            .german  = "Kleiner Saatbeutel",
+        }),
+    };
+    trickNameTable[GI_BULLET_BAG_30] = {
+        Text({
+            .english = "Deku Seed Capacity (40)",
+            .french  = "Capacité de graines (40)",
+            .spanish = "Capacidad de semillas (40)",
+            .german  = "Deku-Kern-Kapazität (40)",
+        }),
+        Text({
+            .english = "Silver Deku Seed Bullet Bag",
+            .french  = "Sac de graines d'argent",
+            .spanish = "Bolsa de balas (contiene 40)",
+            .german  = "Silberner Saatbeutel",
+        }),
+        Text({
+            .english = "Medium Seed Satchel",
+            .french  = "Sac de graines moyen",
+            .spanish = "Bolsa de semillas mediana",
+            .german  = "Mittlerer Saatbeutel",
+        }),
+    };
+    trickNameTable[GI_BULLET_BAG_40] = {
+        Text({
+            .english = "Deku Seed Capacity (50)",
+            .french  = "Capacité de graines (50)",
+            .spanish = "Capacidad de semillas (50)",
+            .german  = "Deku-Kern-Kapazität (50)",
+        }),
+        Text({
+            .english = "Golden Deku Seed Bullet Bag",
+            .french  = "Sac de graines d'or",
+            .spanish = "Bolsa de balas (contiene 50)",
+            .german  = "Goldener Saatbeutel",
+        }),
+        Text({
+            .english = "Large Seed Satchel",
+            .french  = "Gros sac de graines",
+            .spanish = "Bolsa de semillas grande",
+            .german  = "Gigantischer Saatbeutel",
+        }),
+    };
+    trickNameTable[GI_BRACELET] = {
+        Text({
+            .english = "Goron's Gauntlet",
+            .french  = "Gantelet Goron",
+            .spanish = "Brazalete amarillo",
+            .german  = "Goronen-Handschuhe",
+        }),
+        Text({
+            .english = "Power Bracelet",
+            .french  = "Bracelet de force",
+            .spanish = "Brazalete de fuerza",
+            .german  = "Kraftarmband",
+        }),
+        Text({
+            .english = "Magic Bracelet",
+            .french  = "Bracelet de Lavio",
+            .spanish = "Brazalete de Ravio",
+            .german  = "Magisches Armband",
+        }),
+    };
+    trickNameTable[GI_GAUNTLETS_SILVER] = {
+        Text({
+            .english = "Silver Bracelets",
+            .french  = "Bracelets d'argent",
+            .spanish = "Guantes Moguma",
+            .german  = "Silberarmband",
+        }),
+        Text({
+            .english = "Power Gloves",
+            .french  = "Gant de puissance",
+            .spanish = "Guante del Poder",
+            .german  = "Krafthandschuhe",
+        }),
+        Text({
+            .english = "Magic Gauntlets",
+            .french  = "Gantelet magique",
+            .spanish = "Guante mágico",
+            .german  = "Magische Handschuhe",
+        }),
+    };
+    trickNameTable[GI_GAUNTLETS_GOLD] = {
+        Text({
+            .english = "Golden Bracelets",
+            .french  = "Bracelets d'or",
+            .spanish = "Guantelete de Thanos",
+            .german  = "Goldarmband",
+        }),
+        Text({
+            .english = "Titan's Mitts",
+            .french  = "Moufle de titan",
+            .spanish = "Guantes de Titán",
+            .german  = "Titanenhandschuhe",
+        }),
+        Text({
+            .english = "Magnetic Gloves",
+            .french  = "Magnéto-gants",
+            .spanish = "Guantes de fuego",
+            .german  = "Magnethandschuhe",
+        }),
+    };
+    trickNameTable[GI_SCALE_SILVER] = {
+        Text({
+            .english = "Silver Pearl",
+            .french  = "Perle d'argent",
+            .spanish = "Perla de Plata progresiva",
+            .german  = "Silberne Perle",
+        }),
+        Text({
+            .english = "Adult Scale",
+            .french  = "Écaille d'adulte",
+            .spanish = "Bola de bolos zora",
+            .german  = "Große Schuppe",
+        }),
+        Text({
+            .english = "Zora Scale",
+            .french  = "Écaille Zora",
+            .spanish = "Escama de Zora",
+            .german  = "Zora-Schuppe",
+        }),
+    };
+    trickNameTable[GI_SCALE_GOLD] = {
+        Text({
+            .english = "Golden Pearl",
+            .french  = "Perle d'or",
+            .spanish = "Perla de Oro progresiva",
+            .german  = "Goldene Perle",
+        }),
+        Text({
+            .english = "Giant Scale",
+            .french  = "Écaille de géant",
+            .spanish = "Escama de Faren",
+            .german  = "Riesenschuppe",
+        }),
+        Text({
+            .english = "Water Dragon Scale",
+            .french  = "Écaille du dragon de l'eau",
+            .spanish = "Escama de dragón acuático",
+            .german  = "Wasserdrachenschuppe",
+        }),
+    };
+    trickNameTable[GI_WALLET_ADULT] = {
+        Text({
+            .english = "Rupee Capacity (200)",
+            .french  = "Capacité de rubis (200)",
+            .spanish = "Capacidad de rupias (200)",
+            .german  = "Rubin-Kapazität (200)",
+        }),
+        Text({
+            .english = "Silver Wallet",
+            .french{
+                .NA  = "Poche d'argent",
+                .EUR = "Bourse d'argent",
+            },
+            .spanish = "Cartera de rupias de adulto",
+            .german  = "Silberne Börse",
+        }),
+        Text({
+            .english = "Medium Wallet",
+            .french{
+                .NA  = "Poche moyenne",
+                .EUR = "Bourse moyenne",
+            },
+            .spanish = "Zurrón de rupias mediano",
+            .german  = "Mittlere Börse",
+        }),
+    };
+    trickNameTable[GI_WALLET_GIANT] = {
+        Text({
+            .english = "Rupee Capacity (500)",
+            .french  = "Capacité de rubis (500)",
+            .spanish = "Capacidad de rupias (500)",
+            .german  = "Rubin-Kapazität (500)",
+        }),
+        Text({
+            .english = "Golden Wallet",
+            .french{
+                .NA  = "Poche d'or",
+                .EUR = "Bourse d'or",
+            },
+            .spanish = "Cartera de rupias gigante",
+            .german  = "Goldene Börse",
+        }),
+        Text({
+            .english = "Large Wallet",
+            .french{
+                .NA  = "Grosse poche",
+                .EUR = "Grosse bourse",
+            },
+            .spanish = "Zurrón de rupias grande",
+            .german  = "Gigantische Börse",
+        }),
+    };
+    trickNameTable[GI_TYCOON_WALLET] = {
+        Text({
+            .english = "Rupee Capacity (999)",
+            .french  = "Capacité de rubis (999)",
+            .spanish = "Capacidad de rupias (999)",
+            .german  = "Rubin-Kapazität (999)",
+        }),
+        Text({
+            .english = "Golden Wallet",
+            .french{
+                .NA  = "Poche d'or",
+                .EUR = "Bourse d'or",
+            },
+            .spanish = "Cartera de ricachón",
+            .german  = "Goldene Börse",
+        }),
+        Text({
+            .english = "Large Wallet",
+            .french{
+                .NA  = "Grosse poche",
+                .EUR = "Grosse bourse",
+            },
+            .spanish = "Zurrón de rupias gigante",
+            .german  = "Gigantische Börse",
+        }),
+    };
+    trickNameTable[GI_NUT_UPGRADE_30] = {
+        Text({
+            .english = "Deku Bomb Capacity (30)",
+            .french  = "Capacité de bombes Mojo (30)",
+            .spanish = "Capacidad de semillas deku (40)",
+            .german  = "Deku-Bomben-Kapazität (30)",
+        }),
+        Text({
+            .english = "Baba Nut Capacity (30)",
+            .french  = "Capacité de noix Baba (30)",
+            .spanish = "Capacidad de nueces baba (40)",
+            .german  = "Ranha-Nuss-Kapazität (30)",
+        }),
+        Text({
+            .english = "Deku Nut Pack (30)",
+            .french  = "Paquet de noix Mojo (30)",
+            .spanish = "Capacidad de nueces mojo (40)",
+            .german  = "Deku-Nussrucksack (30)",
+        }),
+    };
+    trickNameTable[GI_NUT_UPGRADE_40] = {
+        Text({
+            .english = "Deku Bomb Capacity (40)",
+            .french  = "Capacité de bombes Mojo (40)",
+            .spanish = "Capacidad de semillas deku (50)",
+            .german  = "Deku-Bomben-Kapazität (40)",
+        }),
+        Text({
+            .english = "Baba Nut Capacity (40)",
+            .french  = "Capacité de noix Baba (40)",
+            .spanish = "Capacidad de nueces baba (50)",
+            .german  = "Ranha-Nuss-Kapazität (40)",
+        }),
+        Text({
+            .english = "Deku Nut Pack (40)",
+            .french  = "Paquet de noix Mojo (40)",
+            .spanish = "Capacidad de nueces mojo (50)",
+            .german  = "Deku-Nussrucksack (40)",
+        }),
+    };
+    trickNameTable[GI_STICK_UPGRADE_20] = {
+        Text({
+            .english = "Deku Rod Capacity (20)",
+            .french  = "Capacité de tiges Mojo (20)",
+            .spanish = "Capacidad de palos mojo (20)",
+            .german  = "Deku-Stock-Kapazität (20)",
+        }),
+        Text({
+            .english = "Boko Stick Capacity (20)",
+            .french  = "Capacité de bâtons Boko (20)",
+            .spanish = "Capacidad de palos boko (20)",
+            .german  = "Ranha-Stab-Kapazität (20)",
+        }),
+        Text({
+            .english = "Deku Stick Pack (20)",
+            .french  = "Paquet de bâtons Mojo (20)",
+            .spanish = "Capacidad de bastones deku (20)",
+            .german  = "Deku-Stabrucksack (20)",
+        }),
+    };
+    trickNameTable[GI_STICK_UPGRADE_30] = {
+        Text({
+            .english = "Deku Rod Capacity (30)",
+            .french  = "Capacité de tiges Mojo (30)",
+            .spanish = "Capacidad de palos mojo (30)",
+            .german  = "Deku-Stock-Kapazität (30)",
+        }),
+        Text({
+            .english = "Boko Stick Capacity (30)",
+            .french  = "Capacité de bâtons Boko (30)",
+            .spanish = "Capacidad de palos boko (30)",
+            .german  = "Ranha-Stab-Kapazität (30)",
+        }),
+        Text({
+            .english = "Deku Stick Pack (30)",
+            .french  = "Paquet de bâtons Mojo (30)",
+            .spanish = "Capacidad de bastones deku (30)",
+            .german  = "Deku-Stabrucksack (30)",
+        }),
+    };
+    trickNameTable[GI_MAGIC_METER] = {
+        Text({
+            .english = "Stamina Meter",
+            .french  = "Jauge d'endurance",
+            .spanish = "Medidor de vigor",
+            .german  = "Ausdauerleiste",
+        }),
+        Text({
+            .english = "Energy Meter",
+            .french  = "Jauge d'énergie",
+            .spanish = "Medidor de energía",
+            .german  = "Energieleiste",
+        }),
+        Text({
+            .english = "Magic Powder",
+            .french  = "Poudre magique",
+            .spanish = "Medidor de carga",
+            .german  = "Zauberpulver",
+        }),
+    };
+    trickNameTable[GI_DOUBLE_MAGIC] = {
+        Text({
+            .english = "Enhanced Stamina Meter",
+            .french  = "Jauge d'endurance améliorée",
+            .spanish = "Medidor de vigor mejorado",
+            .german  = "Verbesserte Ausdauerleiste",
+        }),
+        Text({
+            .english = "Enhanced Energy Meter",
+            .french  = "Jauge d'énergie améliorée",
+            .spanish = "Medidor de energía mejorado",
+            .german  = "Verbesserte Energieleiste",
+        }),
+        Text({
+            .english = "Enhanced Magic Powder",
+            .french  = "Poudre magique améliorée",
+            .spanish = "Medidor de carga mejorado",
+            .german  = "Verbessertes Zauberpulver",
+        }),
+    };
+    trickNameTable[GI_OCARINA_FAIRY] = {
+        Text({
+            .english = "Ocarina",
+            .french  = "Ocarina",
+            .spanish = "Ocarina",
+            .german  = "Okarina",
+        }),
+        Text({
+            .english = "Saria's Ocarina",
+            .french  = "Ocarina de Saria",
+            .spanish = "Ocarina de Saria",
+            .german  = "Salias Okarina",
+        }),
+        Text({
+            .english = "Wood Ocarina",
+            .french  = "Ocarina de bois",
+            .spanish = "Ocarina del Hada",
+            .german  = "Holzokarina",
+        }),
+    };
+    trickNameTable[GI_OCARINA_OOT] = {
+        Text({
+            .english = "Flute",
+            .french  = "Flûte",
+            .spanish = "Flauta",
+            .german  = "Flöte",
+        }),
+        Text({
+            .english = "Zelda's Ocarina",
+            .french  = "Ocarina de Zelda",
+            .spanish = "Ocarina de Zelda",
+            .german  = "Zeldas Okarina",
+        }),
+        Text({
+            .english = "Ocarina of Winds",
+            .french  = "Ocarina des vents",
+            .spanish = "Ocarina del Viento",
+            .german  = "Okarina des Windes",
+        }),
+    };
+    trickNameTable[GI_POCKET_CUCCO] = {
+        Text({
+            .english = "D.I.Y. Alarm Clock",
+            .french  = "Réveille-matin improvisé",
+            .spanish = "Alarma emplumada",
+            .german  = "Improvisierter Wecker",
+        }),
+        Text({
+            .english = "Kakariko Cucco",
+            .french{
+                .NA  = "Poulette Cocorico",
+                .EUR = "Cocotte Cocorico",
+            },
+            .spanish = "Cuco de Kakariko",
+            .german  = "Kakariko Huhn",
+        }),
+        Text({
+            .english = "Hatched Cucco",
+            .french{
+                .NA  = "Poulette éclose",
+                .EUR = "Cocotte éclose",
+            },
+            .spanish = "Pollo",
+            .german  = "Geschlüpftes Küken",
+        }),
+    };
+    trickNameTable[GI_MASK_KEATON] = {
+        Text({
+            .english = "Kee... Something Mask",
+            .french{
+                .NA  = "Masque de Quiche",
+                .EUR = "Masque de roublard",
+            },
+            .spanish = "Máscara Kealgo",
+            .german  = "Keaton-Maske",
+        }),
+        Text({
+            .english = "Kitsune Mask",
+            .french  = "Masque de Kitsune",
+            .spanish = "Máscara Kitsune",
+            .german  = "Kitsune-Maske",
+        }),
+        Text({
+            .english = "Kafei's Mask",
+            .french  = "Masque de Kafei",
+            .spanish = "Máscara de Kafei",
+            .german  = "Kafeis Maske",
+        }),
+    };
+    trickNameTable[GI_MASK_SKULL] = {
+        Text({
+            .english = "Skull Kid's Mask",
+            .french  = "Masque de Skull Kid",
+            .spanish = "Máscara de Skull Kid",
+            .german  = "Horror-Kids-Maske",
+        }),
+        Text({
+            .english = "Stalfos Mask",
+            .french  = "Masque de squelette",
+            .spanish = "Máscara de Stalfos",
+            .german  = "Stalfos-Maske",
+        }),
+        Text({
+            .english = "Captain's Hat",
+            .french  = "Heaume du capitaine",
+            .spanish = "Casco del capitán",
+            .german  = "Helm des Hauptmanns",
+        }),
+    };
+    trickNameTable[GI_MASK_SPOOKY] = {
+        Text({
+            .english = "Skrik Mask",
+            .french  = "Masque Skrik",
+            .spanish = "Máscara Escalofriante",
+            .german  = "Grusel-Maske",
+        }),
+        Text({
+            .english = "ReDead Mask",
+            .french  = "Masque de Remort",
+            .spanish = "Máscara de ReDead",
+            .german  = "Zombie-Maske",
+        }),
+        Text({
+            .english = "Gibdo Mask",
+            .french  = "Masque de Gibdo",
+            .spanish = "Careta de Gibdo",
+            .german  = "Gibdo-Maske",
+        }),
+    };
+    trickNameTable[GI_MASK_BUNNY] = {
+        Text({
+            .english = "Peppy Mask",
+            .french  = "Masque de Peppy",
+            .spanish = "Capucha de Pascua",
+            .german  = "Peppy-Maske",
+        }),
+        Text({
+            .english = "Bunny Ears",
+            .french{
+                .NA  = "Masque de lapin",
+                .EUR = "Oreilles de lapin",
+            },
+            .spanish = "Orejas de conejo",
+            .german  = "Ohrlöffel",
+        }),
+        Text({
+            .english = "Postman's Hat",
+            .french  = "Casquette du facteur",
+            .spanish = "Gorra de cartero",
+            .german  = "Mütze des Postboten",
+        }),
+    };
+    trickNameTable[GI_MASK_GORON] = {
+        Text({
+            .english = "Goro Mask",
+            .french  = "Masque Goro",
+            .spanish = "Máscara Goro",
+            .german  = "Garos Maske",
+        }),
+        Text({
+            .english = "Mask of Goron",
+            .french  = "Masque des Gorons",
+            .spanish = "Máscara de los Goron",
+            .german  = "Goronen-Haut",
+        }),
+        Text({
+            .english = "Darunia Mask",
+            .french  = "Masque de Darunia",
+            .spanish = "Máscara de Darmani",
+            .german  = "Darunias Maske",
+        }),
+    };
+    trickNameTable[GI_MASK_ZORA] = {
+        Text({
+            .english = "Zola Mask",
+            .french  = "Masque Zola",
+            .spanish = "Máscara Zola",
+            .german  = "Zola-Maske",
+        }),
+        Text({
+            .english = "Mask of Zora",
+            .french  = "Masque des Zoras",
+            .spanish = "Máscara de los Zora",
+            .german  = "Zora-Schuppen",
+        }),
+        Text({
+            .english = "Ruto Mask",
+            .french  = "Masque de Ruto",
+            .spanish = "Máscara de Mikau",
+            .german  = "Rutos Maske",
+        }),
+    };
+    trickNameTable[GI_MASK_GERUDO] = {
+        Text({
+            .english = "Ganguro Mask",
+            .french  = "Masque de Ganguro",
+            .spanish = "Máscara Canguro",
+            .german  = "Ganguro-Maske",
+        }),
+        Text({
+            .english = "Mask of Gerudo",
+            .french  = "Masque des Gerudos",
+            .spanish = "Máscara de las Gerudo",
+            .german  = "Gerudo-Perücke",
+        }),
+        Text({
+            .english = "Nabooru Mask",
+            .french  = "Masque de Nabooru",
+            .spanish = "Máscara de Nabooru",
+            .german  = "Naborus Maske",
+        }),
+    };
+    trickNameTable[GI_MASK_TRUTH] = {
+        Text({
+            .english = "Sheikah Mask",
+            .french  = "Masque Sheikah",
+            .spanish = "Máscara Sheikah",
+            .german  = "Shiekah-Maske",
+        }),
+        Text({
+            .english = "Mask of Gossip",
+            .french  = "Masque de potins",
+            .spanish = "Máscara chismosa",
+            .german  = "Maske der Mythen",
+        }),
+        Text({
+            .english = "Eye of Truth",
+            .french  = "Œil de vérité",
+            .spanish = "Ojo de la Verdad",
+            .german  = "Auge der Wahrheit",
+        }),
+    };
+}
