@@ -79,13 +79,15 @@ void GsTable_Init_Kakariko() {
                   { 1244, 90, 1565 },
                   { 0, 0, 2048 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           (CanDoGlitch(GlitchType::TripleSlashClip, GlitchDifficulty::NOVICE) ||
-                            CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (CanDoGlitch(GlitchType::TripleSlashClip, GlitchDifficulty::NOVICE) ||
+                                  CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE));
+                      },
+              } },
         });
 
     gsTable[KAK_GS_SKULLTULA_HOUSE] = new GoldSkulltulaData( //
@@ -139,12 +141,18 @@ void GsTable_Init_Kakariko() {
                   { -105, 20, -175 },
                   { 8192, 6000, 0 },
               },
-              { [] { return IsChild && (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD)); },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           (HasBottle || (FaroresWind && FaroresWindAnywhere)) && (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 (HasBottle || (FaroresWind && FaroresWindAnywhere)) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
         });
 
     gsTable[KAK_GS_GUARDS_HOUSE] = new GoldSkulltulaData( //
@@ -209,13 +217,15 @@ void GsTable_Init_Kakariko() {
                   { -400, 320, -690 },
                   { 0, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           (CanDoGlitch(GlitchType::TripleSlashClip, GlitchDifficulty::NOVICE) ||
-                            CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (CanDoGlitch(GlitchType::TripleSlashClip, GlitchDifficulty::NOVICE) ||
+                                  CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE));
+                      },
+              } },
         });
 
     gsTable[KAK_GS_TREE] = new GoldSkulltulaData( //
@@ -269,12 +279,14 @@ void GsTable_Init_Kakariko() {
                   { 1805, 120, -585 },
                   { 16384, 2000, 0 },
               },
-              { [] { return IsChild && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsChild && Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return IsChild && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsChild && Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
         });
 
     gsTable[KAK_GS_WATCHTOWER] = new GoldSkulltulaData( //
@@ -284,16 +296,20 @@ void GsTable_Init_Kakariko() {
             KAKARIKO_VILLAGE,
             GsScene{ 0x52 },
             Room{ 0 },
-            { [] {
-                 return IsChild && CanGetNightTimeGS && (Slingshot || HasBombchus || CanUse(BOW) || CanUse(LONGSHOT));
-             },
-              /*Glitched*/
-              [] {
-                  return IsChild && CanGetNightTimeGS &&
-                         (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
-                          CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
-                          (Sticks && CanDoGlitch(GlitchType::QPA, GlitchDifficulty::INTERMEDIATE)));
-              } },
+            {
+                .glitchless =
+                    [] {
+                        return IsChild && CanGetNightTimeGS &&
+                               (Slingshot || HasBombchus || CanUse(BOW) || CanUse(LONGSHOT));
+                    },
+                .glitched =
+                    [] {
+                        return IsChild && CanGetNightTimeGS &&
+                               (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
+                                CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
+                                (Sticks && CanDoGlitch(GlitchType::QPA, GlitchDifficulty::INTERMEDIATE)));
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot01;ShareData=AJ3g{9Cl:@9frO*Um9$MV*{nMQ]kghUvKz&UOTnmWH6v]9mSZsTrpTS8[)}DVt
@@ -338,12 +354,14 @@ void GsTable_Init_Kakariko() {
                   { 415, 320, -735 },
                   { 0, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::TripleSlashClip, GlitchDifficulty::NOVICE);
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::TripleSlashClip, GlitchDifficulty::NOVICE);
+                      },
+              } },
         });
 
     gsTable[KAK_GS_ABOVE_IMPAS_HOUSE] = new GoldSkulltulaData( //
@@ -375,12 +393,14 @@ void GsTable_Init_Kakariko() {
                   { 1240, 901, 637 },
                   { 0, 0, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot01;ShareData=APdnxUW?wfT1yIf9PU*nV*e/FROEj=Ucz:LUQleB+-46]UT|cw9cVyWUn]X9V[
             { KAKARIKO_VILLAGE,
               "At the bottom of the well, on the left wall.",
@@ -402,9 +422,11 @@ void GsTable_Init_Kakariko() {
                   { 3185, 190, 37 },
                   { 0, 0, 18000 },
               },
-              { [] { return IsAdult && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] { return IsAdult && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); } } },
+              {
+                  .glitchless = [] { return IsAdult && HookshotOrBoomerang; },
+                  .glitched =
+                      [] { return IsAdult && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); },
+              } },
         });
 
     gsTable[GRAVEYARD_GS_WALL] = new GoldSkulltulaData( //
@@ -414,12 +436,14 @@ void GsTable_Init_Kakariko() {
             THE_GRAVEYARD,
             GsScene{ 0x53 },
             Room{ 1 },
-            { [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
-              /*Glitched*/
-              [] {
-                  return IsChild && CanGetNightTimeGS &&
-                         CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-              } },
+            {
+                .glitchless = [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
+                .glitched =
+                    [] {
+                        return IsChild && CanGetNightTimeGS &&
+                               CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot02;ShareData=AMW]-UpO}28Q1NITv@S5=Rkp{RblcwUnhAVUP/A5Veif*8naMA9S~J[UV036V[
@@ -460,13 +484,15 @@ void GsTable_Init_Kakariko() {
                   { 2575, 360, 245 },
                   { 0, 0, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS && CanChildAttack &&
-                           (CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::NOVICE) ||
-                            CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS && CanChildAttack &&
+                                 (CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::NOVICE) ||
+                                  CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/hakaana_ouke;ShareData=AMCgIUlhe|UQhem9nb_qV=vs+Q9+~bUuiDIUW-$TVc=@pUcW8p9bm95Uv4AMVt
             { GRAVEYARD_COMPOSERS_GRAVE,
               "In poison water, right side, near wall.",
@@ -514,9 +540,10 @@ void GsTable_Init_Kakariko() {
                   { -1150, 310, -180 },
                   { -16384, 0, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] { return CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched   = [] { return CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); },
+              } },
             // Scene missing from noclip?
             { GRAVEYARD_SHIELD_GRAVE,
               "Bathing in the center of the fairy fountain in shield grave.",
@@ -528,12 +555,14 @@ void GsTable_Init_Kakariko() {
                   { 990, -30, 10 },
                   { 0, 0, 0 },
               },
-              { [] { return IsChild && CanBlastOrSmash; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanChildAttack &&
-                           Here(GRAVEYARD_SHIELD_GRAVE, [] { return GlitchBlueFireWall && BlueFire; });
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanBlastOrSmash; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanChildAttack &&
+                                 Here(GRAVEYARD_SHIELD_GRAVE, [] { return GlitchBlueFireWall && BlueFire; });
+                      },
+              } },
             // https://noclip.website/#oot3d/spot02;ShareData=ATkN99t:SAUUSRo90D!0WfV|!5([OSUf]e7US@~IV1Y6QUhxZOUU/Pq9u4!v+5
             { GRAVEYARD_WARP_PAD_REGION,
               "On left protrusion by Shadow Temple gate.",
@@ -550,13 +579,15 @@ void GsTable_Init_Kakariko() {
                   { 2575, 360, -73 },
                   { 0, 0, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS && CanChildAttack &&
-                           (CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::NOVICE) ||
-                            CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS && CanChildAttack &&
+                                 (CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::NOVICE) ||
+                                  CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot02;ShareData=AJ6&_T2_uO9aT!BUni_M=B9Q2QxlpbUvEILUIck)Vd_aG9oUv:8z}VTT31pLVt
             { THE_GRAVEYARD,
               "Behind R.I.P stone sign.",

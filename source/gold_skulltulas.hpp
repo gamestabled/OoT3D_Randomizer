@@ -19,14 +19,14 @@ typedef ConditionFn SettingRequirements;
 class GsLocData {
   public:
     /// For original location
-    GsLocData(AreaKey areaKey_, GsScene scene_, Room room_, std::vector<ConditionFn> logic_);
+    GsLocData(AreaKey areaKey_, GsScene scene_, Room room_, LogicConditions logic_);
     /// For new location with same scene and room
     GsLocData(AreaKey areaKey_, std::string_view description_, GsTimeCondition timeCondition_,
-              SettingRequirements settingRequirements_, PosRot posRot_, std::vector<ConditionFn> logic_);
+              SettingRequirements settingRequirements_, PosRot posRot_, LogicConditions logic_);
     /// For new location with new scene or room
     GsLocData(AreaKey areaKey_, std::string_view description_, GsScene scene_, Room room_,
               GsTimeCondition timeCondition_, SettingRequirements settingRequirements_, PosRot posRot_,
-              std::vector<ConditionFn> logic_);
+              LogicConditions logic_);
     ~GsLocData();
 
     /// The area the GS will be placed in the area table.
@@ -48,7 +48,7 @@ class GsLocData {
     const PosRot posRot;
     /// The logic for this new location.
     /// When no functions are specified, the original is used.
-    const std::vector<ConditionFn> logic;
+    const LogicConditions logic;
 };
 
 class GoldSkulltulaData {

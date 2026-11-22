@@ -41,6 +41,105 @@ using EntranceInfoPair = std::pair<EntranceLinkInfo, EntranceLinkInfo>;
 using EntrancePair     = std::pair<Entrance*, Entrance*>;
 using EntrancePools    = std::map<EntranceType, std::vector<Entrance*>>;
 
+Area* Entrance::GetConnectedRegion() const {
+    return AreaTable(connectedRegion);
+}
+
+Area* Entrance::GetParentRegion() const {
+    return AreaTable(parentRegion);
+}
+
+std::string Entrance::to_string() const {
+    return AreaTable(parentRegion)->regionName + " -> " + AreaTable(connectedRegion)->regionName;
+}
+
+void Entrance::SetName(std::string name_ /*= ""*/) {
+    if (name_ == "") {
+        name = AreaTable(parentRegion)->regionName + " -> " + AreaTable(connectedRegion)->regionName;
+    } else {
+        name = std::move(name_);
+    }
+}
+
+void Entrance::printAgeTimeAccess() {
+    CitraPrint("Name: ");
+    CitraPrint(name);
+    auto message = "Child Day:   " + std::to_string(CheckConditionAtAgeTime(Logic::IsChild, Logic::AtDay)) +
+                   "\t"
+                   "Child Night: " +
+                   std::to_string(CheckConditionAtAgeTime(Logic::IsChild, Logic::AtNight)) +
+                   "\t"
+                   "Adult Day:   " +
+                   std::to_string(CheckConditionAtAgeTime(Logic::IsAdult, Logic::AtDay)) +
+                   "\t"
+                   "Adult Night: " +
+                   std::to_string(CheckConditionAtAgeTime(Logic::IsAdult, Logic::AtNight));
+    CitraPrint(message);
+}
+
+bool Entrance::ConditionsMet(bool allAgeTimes /*= false*/) const {
+    Area* parent      = AreaTable(parentRegion);
+    int conditionsMet = 0;
+
+    if (allAgeTimes && !parent->AllAccess()) {
+        return false;
+    }
+
+    // check all possible day/night condition combinations
+    conditionsMet = (parent->childDay && CheckConditionAtAgeTime(Logic::IsChild, Logic::AtDay, allAgeTimes)) +
+                    (parent->childNight && CheckConditionAtAgeTime(Logic::IsChild, Logic::AtNight, allAgeTimes)) +
+                    (parent->adultDay && CheckConditionAtAgeTime(Logic::IsAdult, Logic::AtDay, allAgeTimes)) +
+                    (parent->adultNight && CheckConditionAtAgeTime(Logic::IsAdult, Logic::AtNight, allAgeTimes));
+
+    return conditionsMet && (!allAgeTimes || conditionsMet == 4);
+}
+
+bool Entrance::CheckConditionAtAgeTime(bool& age, bool& time, bool passAnyway /*= false*/) const {
+    Logic::IsChild = false;
+    Logic::IsAdult = false;
+    Logic::AtDay   = false;
+    Logic::AtNight = false;
+
+    time = true;
+    age  = true;
+
+    Logic::UpdateHelpers();
+    return CheckLogicCondition() && (connectedRegion != NONE || passAnyway);
+}
+
+void Entrance::Connect(AreaKey newConnectedRegion) {
+    connectedRegion = newConnectedRegion;
+    AreaTable(newConnectedRegion)->entrances.push_front(this);
+}
+
+AreaKey Entrance::Disconnect() {
+    AreaTable(connectedRegion)->entrances.remove_if([this](const auto entrance) { return this == entrance; });
+    AreaKey previouslyConnected = connectedRegion;
+    connectedRegion             = NONE;
+    return previouslyConnected;
+}
+
+void Entrance::BindTwoWay(Entrance* otherEntrance) {
+    reverse                = otherEntrance;
+    otherEntrance->reverse = this;
+}
+
+Entrance* Entrance::GetNewTarget() {
+    AreaTable(ROOT)->AddExit(ROOT, connectedRegion, [] { return true; });
+    Entrance* targetEntrance = AreaTable(ROOT)->GetExit(connectedRegion);
+    targetEntrance->SetReplacement(this);
+    targetEntrance->SetName(GetParentRegion()->regionName + " -> " + GetConnectedRegion()->regionName);
+    return targetEntrance;
+}
+
+Entrance* Entrance::AssumeReachable() {
+    if (assumed == nullptr) {
+        assumed = GetNewTarget();
+        Disconnect();
+    }
+    return assumed;
+}
+
 // The entrance randomization algorithm used here is a direct copy of
 // the algorithm used in the original N64 randomizer (except now in C++ instead
 // of python). It may be easier to understand the algorithm by looking at the
@@ -120,7 +219,7 @@ static std::vector<Entrance*> AssumeEntrancePool(std::vector<Entrance*>& entranc
                     (type == EntranceType::Interior && Settings::ShuffleInteriorEntrances.Is(SHUFFLEINTERIORS_ALL))) {
                     // In most cases, Dungeon, Grotto/Grave and Simple Interior exits shouldn't be assumed able to give
                     // access to their parent region
-                    assumedReturn->SetCondition([] { return false; });
+                    assumedReturn->SetGlitchlessCondition([] { return false; });
                 }
             }
             assumedForward->BindTwoWay(assumedReturn);
@@ -1214,7 +1313,7 @@ int ShuffleAllEntrances() {
                 BuildOneWayTargets(validTargetTypes, { std::make_pair(PRELUDE_OF_LIGHT_WARP, TEMPLE_OF_TIME) });
             // Owl Drops are only accessible as child, so targets should reflect that
             for (Entrance* target : oneWayTargetEntrancePools[poolType]) {
-                target->SetCondition([] { return Logic::IsChild; });
+                target->SetGlitchlessCondition([] { return Logic::IsChild; });
             }
 
         } else if (poolType == EntranceType::Spawn) {

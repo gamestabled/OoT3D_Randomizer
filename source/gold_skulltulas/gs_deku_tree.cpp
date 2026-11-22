@@ -16,12 +16,14 @@ void GsTable_Init_DekuTree() {
             DEKU_TREE_BASEMENT_BACK_ROOM,
             GsScene{ 0x0 },
             Room{ 8 },
-            { [] { return HookshotOrBoomerang; },
-              /*Glitched*/
-              [] {
-                  return Bombs && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) &&
-                         CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE);
-              } },
+            {
+                .glitchless = [] { return HookshotOrBoomerang; },
+                .glitched =
+                    [] {
+                        return Bombs && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) &&
+                               CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE);
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/ydan;ShareData=AEWO=Uj|1P8O,f|Tc0Kz=bmOl5dBMGUia8MUP{-q=Yt=N84kgY9Y0$[UifXs+^
@@ -127,12 +129,15 @@ void GsTable_Init_DekuTree() {
             DEKU_TREE_BASEMENT_LOWER,
             GsScene{ 0x0 },
             Room{ 3 },
-            { [] { return CanUseProjectile || CanUse(DINS_FIRE) || (LogicDekuBasementGS && CanJumpslash); },
-              /*Glitched*/
-              [] {
-                  return CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
-                         CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
-              } },
+            {
+                .glitchless =
+                    [] { return CanUseProjectile || CanUse(DINS_FIRE) || (LogicDekuBasementGS && CanJumpslash); },
+                .glitched =
+                    [] {
+                        return CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
+                               CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/ydan;ShareData=AaMCX9h|[rTqVfh8yCI-=RDZX6KDVfUWJMZUwB+q=OzQ)Ty3o^UuYfS9t_$T98
@@ -144,14 +149,16 @@ void GsTable_Init_DekuTree() {
                   { -630, -870, 110 },
                   { -16383, 0, 0 },
               },
-              { [] { return HasFireSourceWithTorch && CanUseProjectile; },
-                /*Glitched*/
-                [] {
-                    return HasFireSourceWithTorch &&
-                           (CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
-                            (CanUse(STICKS) && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE)) ||
-                            CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return HasFireSourceWithTorch && CanUseProjectile; },
+                  .glitched =
+                      [] {
+                          return HasFireSourceWithTorch &&
+                                 (CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
+                                  (CanUse(STICKS) && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE)) ||
+                                  CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/ydan;ShareData=Aap7$93cM39f*Q:9oj(y++&gwRHp[tUufcJ9fN3(=Vi_oUc3w^9Wv8g94(2gV[
             { DEKU_TREE_BASEMENT_SCRUB_ROOM,
               "High on wall opposite of grass lumps between doors.",
@@ -163,12 +170,14 @@ void GsTable_Init_DekuTree() {
                   { 87, -770, 1142 },
                   { 0, -8192, 16384 },
               },
-              { [] { return HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return (CanUse(STICKS) || CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return (CanUse(STICKS) || CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
             // https://noclip.website/#oot3d/ydan;ShareData=AW7LiUk^o;UD0O8Ugu3==ROo,6LOnTUX=3^9dnf}=M,FW9h&LQUI1h+UZy6LV[
             { DEKU_TREE_BASEMENT_WATER_ROOM,
               "On wall above spike log, opposite side of underwater switch.",
@@ -180,12 +189,14 @@ void GsTable_Init_DekuTree() {
                   { -835, -750, 790 },
                   { 16384, 0, 0 },
               },
-              { [] { return HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return (CanUse(STICKS) || CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) &&
-                           HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return (CanUse(STICKS) || CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) &&
+                                 HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
             // https://noclip.website/#oot3d/ydan;ShareData=AY-hS9jU,HStcWi8HqB,=IAFq6OkcUUvorTUKQio=CWTyS*LpHUT?P=9k]yoV[
             { DEKU_TREE_BASEMENT_TORCH_ROOM,
               "On wall by torch: Right",
@@ -229,13 +240,15 @@ void GsTable_Init_DekuTree() {
                   { -870, 940, 261 },
                   { -16384, 2000, 0 },
               },
-              { [] { return CanUseProjectile || CanUse(DINS_FIRE); },
-                /*Glitched*/
-                [] {
-                    return CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
-                           CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) ||
-                           (CanUse(STICKS) && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless = [] { return CanUseProjectile || CanUse(DINS_FIRE); },
+                  .glitched =
+                      [] {
+                          return CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
+                                 CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) ||
+                                 (CanUse(STICKS) && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE));
+                      },
+              } },
             // https://noclip.website/#oot3d/ydan;ShareData=AF|0wUQTdN9eyBBUnT+WU,:_XQ*vR5Ud!AzT*Qi9V![Tq9o:r+8}$,&UFuk9+d
             { DEKU_TREE_LOBBY,
               "On side of log where you jump off to break web, the one opposite of vines.",
@@ -247,13 +260,15 @@ void GsTable_Init_DekuTree() {
                   { -160, 750, -158 },
                   { 16384, 8000, 0 },
               },
-              { [] { return CanUseProjectile || CanUse(DINS_FIRE); },
-                /*Glitched*/
-                [] {
-                    return CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
-                           CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) ||
-                           (CanUse(STICKS) && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless = [] { return CanUseProjectile || CanUse(DINS_FIRE); },
+                  .glitched =
+                      [] {
+                          return CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
+                                 CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) ||
+                                 (CanUse(STICKS) && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE));
+                      },
+              } },
         });
 
     gsTable[DEKU_TREE_MQ_GS_LOBBY] = new GoldSkulltulaData( //

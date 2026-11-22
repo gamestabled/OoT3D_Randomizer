@@ -8,61 +8,74 @@
 using namespace Logic;
 using namespace Settings;
 
-void AreaTable_Init_BottomOfTheWell() {
-    /*--------------------------
-    |    VANILLA/MQ DECIDER    |
-    ---------------------------*/
-    areaTable[BOTTOM_OF_THE_WELL_ENTRYWAY] = Area(
-        "Bottom of the Well Entryway", "Bottom of the Well", BOTTOM_OF_THE_WELL, NO_DAY_NIGHT_CYCLE, {}, {},
-        {
-            // Exits
-            Entrance(BOTTOM_OF_THE_WELL_MAIN_AREA,
-                     {
-                         [] { return Dungeon::BottomOfTheWell.IsVanilla() && IsChild && CanPassEnemy(8, 0, 0, 1); },
-                         /*Glitched*/
-                         [] {
-                             return Dungeon::BottomOfTheWell.IsVanilla() &&
-                                    CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::INTERMEDIATE) &&
-                                    CanUse(LONGSHOT) && CanHookEnemy(8, 0, 0, 1);
-                         },
-                     }),
-            Entrance(BOTTOM_OF_THE_WELL_MQ_PERIMETER, { [] { return Dungeon::BottomOfTheWell.IsMQ() && IsChild; },
-                                                        /*Glitched*/
-                                                        [] {
-                                                            return Dungeon::BottomOfTheWell.IsMQ() &&
-                                                                   CanDoGlitch(GlitchType::HookshotClip,
-                                                                               GlitchDifficulty::INTERMEDIATE) &&
-                                                                   CanUse(LONGSHOT) && CanHookEnemy(8, 0, 0, 4);
-                                                        } }), // TODO: Rewrite logic to account for adult in MQ BotW
-            Entrance(KAKARIKO_VILLAGE, { [] { return true; } }),
-        });
+static void AreaTable_Init_BottomOfTheWell_Shared();
+static void AreaTable_Init_BottomOfTheWell_VanillaQuest();
+static void AreaTable_Init_BottomOfTheWell_MasterQuest();
 
-    /*--------------------------
-    |     VANILLA DUNGEON      |
-    ---------------------------*/
+void AreaTable_Init_BottomOfTheWell() {
+    AreaTable_Init_BottomOfTheWell_Shared();
+
     if (Dungeon::BottomOfTheWell.IsVanilla()) {
-        static constexpr auto ForEachEnemy_MainArea = [](auto& enemyCheckFn) {
-            return enemyCheckFn(8, 0, 0, { 0, 1, 2, 4, 33 }) || enemyCheckFn(8, 0, 1, { 13 }) ||
-                   enemyCheckFn(8, 0, 2, {}) || (enemyCheckFn(8, 0, 0, { 3 }) && CanPlay(ZeldasLullaby)) ||
-                   (SmallKeys(BOTTOM_OF_THE_WELL, 3) && (LogicLensBotw || CanUse(LENS_OF_TRUTH)) &&
-                    (enemyCheckFn(8, 0, 3, {}) ||
-                     (enemyCheckFn(8, 0, 5, { 0, 3 }) ||
-                      (CanPassEnemy(8, 0, 5, 3, SpaceAroundEnemy::NONE) &&
-                       (enemyCheckFn(8, 0, 5, { 2 }) ||
-                        (CanPassEnemy(8, 0, 5, 2, SpaceAroundEnemy::NONE) && enemyCheckFn(8, 0, 5, { 1 }))))) ||
-                     enemyCheckFn(8, 0, 6, {}) ||
-                     (enemyCheckFn(8, 0, 0, { 5 }) && CanPassAnyEnemy(8, 0, 3, { 2, 4 }, SpaceAroundEnemy::NARROW) &&
-                      CanPassEnemy(8, 0, 3, 1, SpaceAroundEnemy::NONE)))) ||
-                   (enemyCheckFn(8, 0, 1, { 14 }) &&
-                    (HasExplosives ||
-                     (((SmallKeys(BOTTOM_OF_THE_WELL, 3) && (LogicLensBotw || CanUse(LENS_OF_TRUTH))) ||
-                       CanUse(DINS_FIRE)) &&
-                      GoronBracelet)));
-        };
-        areaTable[BOTTOM_OF_THE_WELL_MAIN_AREA] = Area(
-            "Bottom of the Well Main Area", "Bottom of the Well", BOTTOM_OF_THE_WELL, NO_DAY_NIGHT_CYCLE,
-            {
-                // Events
+        AreaTable_Init_BottomOfTheWell_VanillaQuest();
+    } else {
+        AreaTable_Init_BottomOfTheWell_MasterQuest();
+    }
+}
+
+static void AreaTable_Init_BottomOfTheWell_Shared() {
+    areaTable[BOTTOM_OF_THE_WELL_ENTRYWAY] = Area(
+        "Bottom of the Well Entryway", "Bottom of the Well", BOTTOM_OF_THE_WELL, NO_DAY_NIGHT_CYCLE,
+        {
+            .exits{
+                Entrance(
+                    BOTTOM_OF_THE_WELL_MAIN_AREA,
+                    {
+                        .glitchless =
+                            [] { return Dungeon::BottomOfTheWell.IsVanilla() && IsChild && CanPassEnemy(8, 0, 0, 1); },
+                        .glitched =
+                            [] {
+                                return Dungeon::BottomOfTheWell.IsVanilla() &&
+                                       CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::INTERMEDIATE) &&
+                                       CanUse(LONGSHOT) && CanHookEnemy(8, 0, 0, 1);
+                            },
+                    }),
+                Entrance(BOTTOM_OF_THE_WELL_MQ_PERIMETER,
+                         {
+                             .glitchless = [] { return Dungeon::BottomOfTheWell.IsMQ() && IsChild; },
+                             .glitched =
+                                 [] {
+                                     return Dungeon::BottomOfTheWell.IsMQ() &&
+                                            CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::INTERMEDIATE) &&
+                                            CanUse(LONGSHOT) && CanHookEnemy(8, 0, 0, 4);
+                                 },
+                         }), // TODO: Rewrite logic to account for adult in MQ BotW
+                Entrance(KAKARIKO_VILLAGE, { [] { return true; } }),
+            },
+        });
+}
+
+static void AreaTable_Init_BottomOfTheWell_VanillaQuest() {
+    static constexpr auto ForEachEnemy_MainArea = [](auto& enemyCheckFn) {
+        return enemyCheckFn(8, 0, 0, { 0, 1, 2, 4, 33 }) || enemyCheckFn(8, 0, 1, { 13 }) ||
+               enemyCheckFn(8, 0, 2, {}) || (enemyCheckFn(8, 0, 0, { 3 }) && CanPlay(ZeldasLullaby)) ||
+               (SmallKeys(BOTTOM_OF_THE_WELL, 3) && (LogicLensBotw || CanUse(LENS_OF_TRUTH)) &&
+                (enemyCheckFn(8, 0, 3, {}) ||
+                 (enemyCheckFn(8, 0, 5, { 0, 3 }) ||
+                  (CanPassEnemy(8, 0, 5, 3, SpaceAroundEnemy::NONE) &&
+                   (enemyCheckFn(8, 0, 5, { 2 }) ||
+                    (CanPassEnemy(8, 0, 5, 2, SpaceAroundEnemy::NONE) && enemyCheckFn(8, 0, 5, { 1 }))))) ||
+                 enemyCheckFn(8, 0, 6, {}) ||
+                 (enemyCheckFn(8, 0, 0, { 5 }) && CanPassAnyEnemy(8, 0, 3, { 2, 4 }, SpaceAroundEnemy::NARROW) &&
+                  CanPassEnemy(8, 0, 3, 1, SpaceAroundEnemy::NONE)))) ||
+               (enemyCheckFn(8, 0, 1, { 14 }) &&
+                (HasExplosives || (((SmallKeys(BOTTOM_OF_THE_WELL, 3) && (LogicLensBotw || CanUse(LENS_OF_TRUTH))) ||
+                                    CanUse(DINS_FIRE)) &&
+                                   GoronBracelet)));
+    };
+    areaTable[BOTTOM_OF_THE_WELL_MAIN_AREA] = Area(
+        "Bottom of the Well Main Area", "Bottom of the Well", BOTTOM_OF_THE_WELL, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
                 EventAccess(&StickPot, { [] { return true; } }),
                 EventAccess(&NutPot, { [] { return true; } }),
                 EventAccess(&DekuBabaSticks,
@@ -70,8 +83,7 @@ void AreaTable_Init_BottomOfTheWell() {
                 EventAccess(&DekuBabaNuts,
                             { [] { return DekuBabaNuts || ForEachEnemy_MainArea(CanGetDekuBabaNuts); } }),
             },
-            {
-                // Locations
+            .locations{
                 LocationAccess(BOTTOM_OF_THE_WELL_FRONT_LEFT_FAKE_WALL_CHEST,
                                { [] { return LogicLensBotw || CanUse(LENS_OF_TRUTH); } }),
                 LocationAccess(BOTTOM_OF_THE_WELL_FRONT_CENTER_BOMBABLE_CHEST, { [] { return HasExplosives; } }),
@@ -137,54 +149,49 @@ void AreaTable_Init_BottomOfTheWell() {
                                           CanPassEnemy(8, 0, 3, 1, SpaceAroundEnemy::NONE) && Boomerang;
                                } }),
             },
-            {
-                // Exits
+            .exits{
                 Entrance(BOTTOM_OF_THE_WELL_ENTRYWAY, { [] { return true; } }),
-            });
-    }
+            },
+        });
+}
 
-    /*---------------------------
-    |   MASTER QUEST DUNGEON    |
-    ---------------------------*/
-    if (Dungeon::BottomOfTheWell.IsMQ()) {
-        areaTable[BOTTOM_OF_THE_WELL_MQ_PERIMETER] =
-            Area("Bottom of the Well MQ Perimeter", "Bottom of the Well", BOTTOM_OF_THE_WELL, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     // EventAccess(&WallFairy, {[]{return WallFairy || Slingshot;}}),
-                 },
-                 {
-                     // Locations
-                     LocationAccess(BOTTOM_OF_THE_WELL_MQ_COMPASS_CHEST,
-                                    { [] { return KokiriSword || (Sticks && LogicChildDeadhand); } }),
-                     LocationAccess(BOTTOM_OF_THE_WELL_MQ_DEAD_HAND_FREESTANDING_KEY, { [] { return HasExplosives; } }),
-                     // Trick: HasExplosives || (LogicBotWMQDeadHandKey && Boomerang)
-                     LocationAccess(BOTTOM_OF_THE_WELL_MQ_GS_BASEMENT, { [] { return CanChildAttack; } }),
-                     LocationAccess(BOTTOM_OF_THE_WELL_MQ_GS_COFFIN_ROOM,
-                                    { [] { return CanChildAttack && SmallKeys(BOTTOM_OF_THE_WELL, 2); } }),
-                 },
-                 {
-                     // Exits
-                     Entrance(BOTTOM_OF_THE_WELL_ENTRYWAY, { [] { return true; } }),
-                     Entrance(BOTTOM_OF_THE_WELL_MQ_MIDDLE, { [] { return CanPlay(ZeldasLullaby); } }),
-                     // Trick: CanPlay(ZeldasLullaby) || (LogicBotWMQPits && HasExplosives)
-                 });
+static void AreaTable_Init_BottomOfTheWell_MasterQuest() {
+    areaTable[BOTTOM_OF_THE_WELL_MQ_PERIMETER] = Area( //
+        "Bottom of the Well MQ Perimeter", "Bottom of the Well", BOTTOM_OF_THE_WELL, NO_DAY_NIGHT_CYCLE,
+        {
+            // .events{
+            //     EventAccess(&WallFairy, {[]{return WallFairy || Slingshot;}}),
+            // },
+            .locations{
+                LocationAccess(BOTTOM_OF_THE_WELL_MQ_COMPASS_CHEST,
+                               { [] { return KokiriSword || (Sticks && LogicChildDeadhand); } }),
+                LocationAccess(BOTTOM_OF_THE_WELL_MQ_DEAD_HAND_FREESTANDING_KEY, { [] { return HasExplosives; } }),
+                // Trick: HasExplosives || (LogicBotWMQDeadHandKey && Boomerang)
+                LocationAccess(BOTTOM_OF_THE_WELL_MQ_GS_BASEMENT, { [] { return CanChildAttack; } }),
+                LocationAccess(BOTTOM_OF_THE_WELL_MQ_GS_COFFIN_ROOM,
+                               { [] { return CanChildAttack && SmallKeys(BOTTOM_OF_THE_WELL, 2); } }),
+            },
+            .exits{
+                Entrance(BOTTOM_OF_THE_WELL_ENTRYWAY, { [] { return true; } }),
+                Entrance(BOTTOM_OF_THE_WELL_MQ_MIDDLE, { [] { return CanPlay(ZeldasLullaby); } }),
+                // Trick: CanPlay(ZeldasLullaby) || (LogicBotWMQPits && HasExplosives)
+            },
+        });
 
-        areaTable[BOTTOM_OF_THE_WELL_MQ_MIDDLE] =
-            Area("Bottom of the Well MQ Middle", "Bottom of the Well", BOTTOM_OF_THE_WELL, NO_DAY_NIGHT_CYCLE, {},
-                 {
-                     // Locations
-                     LocationAccess(BOTTOM_OF_THE_WELL_MQ_MAP_CHEST, { [] { return true; } }),
-                     LocationAccess(BOTTOM_OF_THE_WELL_MQ_LENS_OF_TRUTH_CHEST,
-                                    { [] { return HasExplosives && SmallKeys(BOTTOM_OF_THE_WELL, 2); } }),
-                     LocationAccess(BOTTOM_OF_THE_WELL_MQ_EAST_INNER_ROOM_FREESTANDING_KEY, { [] { return true; } }),
-                     LocationAccess(BOTTOM_OF_THE_WELL_MQ_GS_WEST_INNER_ROOM,
-                                    { [] { return CanChildAttack && HasExplosives; } }),
-                     // Trick: CanChildAttack && (LogicBotWMQPits || HasExplosives)
-                 },
-                 {
-                     // Exits
-                     Entrance(BOTTOM_OF_THE_WELL_MQ_PERIMETER, { [] { return true; } }),
-                 });
-    }
+    areaTable[BOTTOM_OF_THE_WELL_MQ_MIDDLE] = Area( //
+        "Bottom of the Well MQ Middle", "Bottom of the Well", BOTTOM_OF_THE_WELL, NO_DAY_NIGHT_CYCLE,
+        {
+            .locations{
+                LocationAccess(BOTTOM_OF_THE_WELL_MQ_MAP_CHEST, { [] { return true; } }),
+                LocationAccess(BOTTOM_OF_THE_WELL_MQ_LENS_OF_TRUTH_CHEST,
+                               { [] { return HasExplosives && SmallKeys(BOTTOM_OF_THE_WELL, 2); } }),
+                LocationAccess(BOTTOM_OF_THE_WELL_MQ_EAST_INNER_ROOM_FREESTANDING_KEY, { [] { return true; } }),
+                LocationAccess(BOTTOM_OF_THE_WELL_MQ_GS_WEST_INNER_ROOM,
+                               { [] { return CanChildAttack && HasExplosives; } }),
+                // Trick: CanChildAttack && (LogicBotWMQPits || HasExplosives)
+            },
+            .exits{
+                Entrance(BOTTOM_OF_THE_WELL_MQ_PERIMETER, { [] { return true; } }),
+            },
+        });
 }
