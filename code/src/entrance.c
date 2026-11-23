@@ -77,51 +77,19 @@ u8 EntranceIsNull(EntranceOverride* entranceOverride) {
 }
 
 void Scene_Init(void) {
-    memcpy(&gSceneTable[0],
-           gSettingsContext.dekuTreeDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[0] : &gDungeonSceneTable[0],
-           sizeof(Scene));
-    memcpy(&gSceneTable[1],
-           gSettingsContext.dodongosCavernDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[1]
-                                                                        : &gDungeonSceneTable[1],
-           sizeof(Scene));
-    memcpy(&gSceneTable[2],
-           gSettingsContext.jabuJabusBellyDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[2]
-                                                                        : &gDungeonSceneTable[2],
-           sizeof(Scene));
-    memcpy(&gSceneTable[3],
-           gSettingsContext.forestTempleDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[3]
-                                                                      : &gDungeonSceneTable[3],
-           sizeof(Scene));
-    memcpy(&gSceneTable[4],
-           gSettingsContext.fireTempleDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[4] : &gDungeonSceneTable[4],
-           sizeof(Scene));
-    memcpy(&gSceneTable[5],
-           gSettingsContext.waterTempleDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[5]
-                                                                     : &gDungeonSceneTable[5],
-           sizeof(Scene));
-    memcpy(&gSceneTable[6],
-           gSettingsContext.spiritTempleDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[6]
-                                                                      : &gDungeonSceneTable[6],
-           sizeof(Scene));
-    memcpy(&gSceneTable[7],
-           gSettingsContext.shadowTempleDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[7]
-                                                                      : &gDungeonSceneTable[7],
-           sizeof(Scene));
-    memcpy(&gSceneTable[8],
-           gSettingsContext.bottomOfTheWellDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[8]
-                                                                         : &gDungeonSceneTable[8],
-           sizeof(Scene));
-    memcpy(&gSceneTable[9],
-           gSettingsContext.iceCavernDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[9] : &gDungeonSceneTable[9],
-           sizeof(Scene));
-    memcpy(&gSceneTable[11],
-           gSettingsContext.gerudoTrainingGroundsDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[11]
-                                                                               : &gDungeonSceneTable[11],
-           sizeof(Scene));
-    memcpy(&gSceneTable[13],
-           gSettingsContext.ganonsCastleDungeonMode == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[13]
-                                                                      : &gDungeonSceneTable[13],
-           sizeof(Scene));
+    // Same order as in gSettingsContext.dungeonModes
+    s8 dungeonScenes[DUNGEON_COUNT] = {
+        SCENE_DEKU_TREE,     SCENE_DODONGOS_CAVERN,      SCENE_JABU_JABU,
+        SCENE_FOREST_TEMPLE, SCENE_FIRE_TEMPLE,          SCENE_WATER_TEMPLE,
+        SCENE_SPIRIT_TEMPLE, SCENE_SHADOW_TEMPLE,        SCENE_BOTTOM_OF_THE_WELL,
+        SCENE_ICE_CAVERN,    SCENE_INSIDE_GANONS_CASTLE, SCENE_GERUDO_TRAINING_GROUND,
+    };
+    for (s32 i = 0; i < DUNGEON_COUNT; i++) {
+        s8 sceneIdx  = dungeonScenes[i];
+        Scene* scene = gSettingsContext.dungeonModes[i] == DUNGEONMODE_MQ ? &gMQDungeonSceneTable[sceneIdx]
+                                                                          : &gDungeonSceneTable[sceneIdx];
+        memcpy(&gSceneTable[sceneIdx], scene, sizeof(Scene));
+    }
 
     for (s32 i = 0; gRestrictionFlags[i].scene != 0xFF; i++) {
         u8 scene = gRestrictionFlags[i].scene;
