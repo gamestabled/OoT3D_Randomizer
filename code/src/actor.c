@@ -82,6 +82,7 @@
 #include "stalfos.h"
 #include "stinger.h"
 #include "string.h"
+#include "title_screen.h"
 #include "token.h"
 #include "twinrova.h"
 #include "web.h"
@@ -110,261 +111,269 @@ void Actor_DoNothing(Actor* thisx, GlobalContext* globalCtx) {
 void TitleCard_Update(GlobalContext* globalCtx, TitleCardContext* titleCtx);
 
 void Actor_Init() {
-    // Some actors have the wrong ID saved in their "initInfo".
+    // Some actors have the wrong ID saved in their profile.
     // We fix them all here to allow determining the actor type correctly from
     // any actor instance (for features like Hyper Actors and Enemy Randomizer).
     for (s32 actorId = 0; actorId < ACTOR_MAX; actorId++) {
-        ActorInit* initInfo = gActorOverlayTable[actorId].initInfo;
-        if (initInfo != NULL && initInfo->id != actorId) {
-            initInfo->id = actorId;
+        ActorProfile* profile = gActorOverlayTable[actorId].profile;
+        if (profile != NULL && profile->id != actorId) {
+            profile->id = actorId;
         }
     }
 
-    gActorOverlayTable[0x0].initInfo->init    = PlayerActor_rInit;
-    gActorOverlayTable[0x0].initInfo->update  = PlayerActor_rUpdate;
-    gActorOverlayTable[0x0].initInfo->destroy = PlayerActor_rDestroy;
-    gActorOverlayTable[0x0].initInfo->draw    = PlayerActor_rDraw;
+#define PROFILE(actorId) (gActorOverlayTable[actorId].profile)
 
-    gActorOverlayTable[0x1].initInfo = &EnLinkPuppet_InitVars;
+    PROFILE(ACTOR_PLAYER)->init    = PlayerActor_rInit;
+    PROFILE(ACTOR_PLAYER)->update  = PlayerActor_rUpdate;
+    PROFILE(ACTOR_PLAYER)->destroy = PlayerActor_rDestroy;
+    PROFILE(ACTOR_PLAYER)->draw    = PlayerActor_rDraw;
 
-    gActorOverlayTable[0x2].initInfo->update = EnTest_rUpdate;
+    PROFILE(ACTOR_CUSTOM_LINK_PUPPET) = &EnLinkPuppet_InitVars;
 
-    gActorOverlayTable[0x4].initInfo->init         = ShopsanityItem_Init;
-    gActorOverlayTable[0x4].initInfo->instanceSize = sizeof(ShopsanityItem);
+    PROFILE(ACTOR_STALFOS)->update = EnTest_rUpdate;
 
-    gActorOverlayTable[0x9].initInfo->update = EnDoor_rUpdate;
+    PROFILE(ACTOR_SHOP_ITEM)->init         = ShopsanityItem_Init;
+    PROFILE(ACTOR_SHOP_ITEM)->instanceSize = sizeof(ShopsanityItem);
 
-    gActorOverlayTable[0xA].initInfo->init   = EnBox_rInit;
-    gActorOverlayTable[0xA].initInfo->update = EnBox_rUpdate;
+    PROFILE(ACTOR_DOOR)->update = EnDoor_rUpdate;
 
-    gActorOverlayTable[0xD].initInfo->init   = EnPoh_rInit;
-    gActorOverlayTable[0xD].initInfo->update = EnPoh_rUpdate;
+    PROFILE(ACTOR_CHEST)->init   = EnBox_rInit;
+    PROFILE(ACTOR_CHEST)->update = EnBox_rUpdate;
 
-    gActorOverlayTable[0xF].initInfo->update = BgYdanSp_rUpdate;
+    PROFILE(ACTOR_POE)->init   = EnPoh_rInit;
+    PROFILE(ACTOR_POE)->update = EnPoh_rUpdate;
 
-    gActorOverlayTable[0x15].initInfo->init         = EnItem00_rInit;
-    gActorOverlayTable[0x15].initInfo->destroy      = EnItem00_rDestroy;
-    gActorOverlayTable[0x15].initInfo->update       = EnItem00_rUpdate;
-    gActorOverlayTable[0x15].initInfo->draw         = EnItem00_rDraw;
-    gActorOverlayTable[0x15].initInfo->instanceSize = sizeof(EnItem00);
+    PROFILE(ACTOR_WEB)->update = BgYdanSp_rUpdate;
 
-    gActorOverlayTable[0x1D].initInfo->update = EnPeehat_rUpdate;
+    PROFILE(ACTOR_EN_ITEM00)->init         = EnItem00_rInit;
+    PROFILE(ACTOR_EN_ITEM00)->destroy      = EnItem00_rDestroy;
+    PROFILE(ACTOR_EN_ITEM00)->update       = EnItem00_rUpdate;
+    PROFILE(ACTOR_EN_ITEM00)->draw         = EnItem00_rDraw;
+    PROFILE(ACTOR_EN_ITEM00)->instanceSize = sizeof(EnItem00);
 
-    gActorOverlayTable[0x25].initInfo->update = EnZf_rUpdate;
-    gActorOverlayTable[0x25].initInfo->draw   = EnZf_rDraw;
+    PROFILE(ACTOR_PEAHAT)->update = EnPeehat_rUpdate;
 
-    gActorOverlayTable[0x27].initInfo->update = BossDodongo_rUpdate;
+    PROFILE(ACTOR_LIZALFOS)->update = EnZf_rUpdate;
+    PROFILE(ACTOR_LIZALFOS)->draw   = EnZf_rDraw;
 
-    gActorOverlayTable[0x2E].initInfo->init   = DoorShutter_rInit;
-    gActorOverlayTable[0x2E].initInfo->update = DoorShutter_rUpdate;
+    PROFILE(ACTOR_KING_DODONGO)->update = BossDodongo_rUpdate;
 
-    gActorOverlayTable[0x2F].initInfo->init = EnDodojr_rInit;
+    PROFILE(ACTOR_SLIDING_DOOR)->init   = DoorShutter_rInit;
+    PROFILE(ACTOR_SLIDING_DOOR)->update = DoorShutter_rUpdate;
 
-    gActorOverlayTable[0x33].initInfo->type   = ACTORTYPE_ENEMY;
-    gActorOverlayTable[0x33].initInfo->init   = EnTorch2_rInit;
-    gActorOverlayTable[0x33].initInfo->update = EnTorch2_rUpdate;
-    gActorOverlayTable[0x33].initInfo->draw   = EnTorch2_rDraw;
+    PROFILE(ACTOR_BABY_DODONGO)->init = EnDodojr_rInit;
 
-    gActorOverlayTable[0x3A].initInfo->update = EnEiyer_rUpdate;
+    PROFILE(ACTOR_DARK_LINK)->type   = ACTORTYPE_ENEMY;
+    PROFILE(ACTOR_DARK_LINK)->init   = EnTorch2_rInit;
+    PROFILE(ACTOR_DARK_LINK)->update = EnTorch2_rUpdate;
+    PROFILE(ACTOR_DARK_LINK)->draw   = EnTorch2_rDraw;
 
-    gActorOverlayTable[0x3D].initInfo->destroy = EnOssan_rDestroy;
+    PROFILE(ACTOR_STINGER_FLOOR)->update = EnEiyer_rUpdate;
 
-    gActorOverlayTable[0x3E].initInfo->init = BgTreemouth_rInit;
+    PROFILE(ACTOR_SHOPKEEPER)->destroy = EnOssan_rDestroy;
 
-    gActorOverlayTable[0x4A].initInfo->update  = BgSpot00Hanebasi_rUpdate;
-    gActorOverlayTable[0x4A].initInfo->destroy = BgSpot00Hanebasi_rDestroy;
+    PROFILE(ACTOR_DEKU_TREE_MOUTH)->init = BgTreemouth_rInit;
 
-    gActorOverlayTable[0x4B].initInfo->init   = EnMb_rInit;
-    gActorOverlayTable[0x4B].initInfo->update = EnMb_rUpdate;
+    PROFILE(ACTOR_DRAWBRIDGE)->update  = BgSpot00Hanebasi_rUpdate;
+    PROFILE(ACTOR_DRAWBRIDGE)->destroy = BgSpot00Hanebasi_rDestroy;
 
-    gActorOverlayTable[0x54].initInfo->draw         = EnAm_rDraw;
-    gActorOverlayTable[0x54].initInfo->instanceSize = sizeof(EnAm);
+    PROFILE(ACTOR_MOBLIN)->init   = EnMb_rInit;
+    PROFILE(ACTOR_MOBLIN)->update = EnMb_rUpdate;
 
-    gActorOverlayTable[0x57].initInfo->init = EnMThunder_rInit;
+    PROFILE(ACTOR_ARMOS)->draw         = EnAm_rDraw;
+    PROFILE(ACTOR_ARMOS)->instanceSize = sizeof(EnAm);
 
-    gActorOverlayTable[0x5F].initInfo->init    = ItemBHeart_rInit;
-    gActorOverlayTable[0x5F].initInfo->destroy = ItemBHeart_rDestroy;
-    gActorOverlayTable[0x5F].initInfo->update  = ItemBHeart_rUpdate;
-    gActorOverlayTable[0x5F].initInfo->draw    = ItemBHeart_rDraw;
+    PROFILE(ACTOR_SPIN_ATTACK)->init = EnMThunder_rInit;
 
-    gActorOverlayTable[0x66].initInfo->init = ArmsHook_rInit;
+    PROFILE(ACTOR_HEART_CONTAINER)->init    = ItemBHeart_rInit;
+    PROFILE(ACTOR_HEART_CONTAINER)->destroy = ItemBHeart_rDestroy;
+    PROFILE(ACTOR_HEART_CONTAINER)->update  = ItemBHeart_rUpdate;
+    PROFILE(ACTOR_HEART_CONTAINER)->draw    = ItemBHeart_rDraw;
 
-    gActorOverlayTable[0x69].initInfo->init    = EnBb_rInit;
-    gActorOverlayTable[0x69].initInfo->update  = EnBb_rUpdate;
-    gActorOverlayTable[0x69].initInfo->destroy = EnBb_rDestroy;
+    PROFILE(ACTOR_HOOKSHOT)->init = ArmsHook_rInit;
 
-    gActorOverlayTable[0x6B].initInfo->update       = EnYukabyun_rUpdate;
-    gActorOverlayTable[0x6B].initInfo->draw         = EnYukabyun_rDraw;
-    gActorOverlayTable[0x6B].initInfo->instanceSize = sizeof(EnYukabyun);
+    PROFILE(ACTOR_BUBBLE)->init    = EnBb_rInit;
+    PROFILE(ACTOR_BUBBLE)->update  = EnBb_rUpdate;
+    PROFILE(ACTOR_BUBBLE)->destroy = EnBb_rDestroy;
 
-    gActorOverlayTable[0x85].initInfo->update = EnTk_rUpdate;
+    PROFILE(ACTOR_FLYING_FLOOR_TILE)->update       = EnYukabyun_rUpdate;
+    PROFILE(ACTOR_FLYING_FLOOR_TILE)->draw         = EnYukabyun_rDraw;
+    PROFILE(ACTOR_FLYING_FLOOR_TILE)->instanceSize = sizeof(EnYukabyun);
 
-    gActorOverlayTable[0x86].initInfo->update = BgMoriBigst_rUpdate;
+    PROFILE(ACTOR_DAMPE)->update = EnTk_rUpdate;
 
-    gActorOverlayTable[0x8B].initInfo->init    = DemoEffect_rInit;
-    gActorOverlayTable[0x8B].initInfo->destroy = DemoEffect_rDestroy;
-    gActorOverlayTable[0x8B].initInfo->update  = DemoEffect_rUpdate;
+    PROFILE(ACTOR_FOREST_BIG_STONE)->update = BgMoriBigst_rUpdate;
 
-    gActorOverlayTable[0x8C].initInfo->update = DemoKankyo_rUpdate;
+    PROFILE(ACTOR_DEMO_EFFECT)->init    = DemoEffect_rInit;
+    PROFILE(ACTOR_DEMO_EFFECT)->destroy = DemoEffect_rDestroy;
+    PROFILE(ACTOR_DEMO_EFFECT)->update  = DemoEffect_rUpdate;
 
-    gActorOverlayTable[0x95].initInfo->init   = EnSw_rInit;
-    gActorOverlayTable[0x95].initInfo->update = EnSw_rUpdate;
+    PROFILE(ACTOR_DEMO_KANKYO)->update = DemoKankyo_rUpdate;
 
-    gActorOverlayTable[0x99].initInfo->update = EnFd_rUpdate;
+    PROFILE(ACTOR_SKULLWALLTULA)->init   = EnSw_rInit;
+    PROFILE(ACTOR_SKULLWALLTULA)->update = EnSw_rUpdate;
 
-    gActorOverlayTable[0x9C].initInfo->update = BgSpot02Objects_rUpdate;
+    PROFILE(ACTOR_FLARE_DANCER)->update = EnFd_rUpdate;
 
-    gActorOverlayTable[0xA5].initInfo->update = EnDha_rUpdate;
+    PROFILE(ACTOR_GRAVEYARD_OBJECTS)->update = BgSpot02Objects_rUpdate;
 
-    gActorOverlayTable[0xA7].initInfo->init         = EnEncount1_rInit;
-    gActorOverlayTable[0xA7].initInfo->update       = EnEncount1_rUpdate;
-    gActorOverlayTable[0xA7].initInfo->instanceSize = sizeof(EnEncount1);
+    PROFILE(ACTOR_DEAD_HAND_HAND)->update = EnDha_rUpdate;
 
-    gActorOverlayTable[0xC1].initInfo->init   = EnSyatekiMan_rInit;
-    gActorOverlayTable[0xC1].initInfo->update = EnSyatekiMan_rUpdate;
+    PROFILE(ACTOR_ENEMY_SPAWNER)->init         = EnEncount1_rInit;
+    PROFILE(ACTOR_ENEMY_SPAWNER)->update       = EnEncount1_rUpdate;
+    PROFILE(ACTOR_ENEMY_SPAWNER)->instanceSize = sizeof(EnEncount1);
 
-    gActorOverlayTable[0xC3].initInfo->draw = EnNb_rDraw;
+    PROFILE(ACTOR_SHOOTING_GALLERY_MAN)->init   = EnSyatekiMan_rInit;
+    PROFILE(ACTOR_SHOOTING_GALLERY_MAN)->update = EnSyatekiMan_rUpdate;
 
-    gActorOverlayTable[0xD5].initInfo->update  = BgSpot06Objects_rUpdate;
-    gActorOverlayTable[0xD5].initInfo->destroy = BgSpot06Objects_rDestroy;
+    PROFILE(ACTOR_NABOORU)->draw = EnNb_rDraw;
 
-    gActorOverlayTable[0xDC].initInfo->init    = Boss_Tw_rInit;
-    gActorOverlayTable[0xDC].initInfo->update  = Boss_Tw_rUpdate;
-    gActorOverlayTable[0xDC].initInfo->draw    = Boss_Tw_rDraw;
-    gActorOverlayTable[0xDC].initInfo->destroy = Boss_Tw_rDestroy;
+    PROFILE(ACTOR_LAKE_HYLIA_OBJECTS)->update  = BgSpot06Objects_rUpdate;
+    PROFILE(ACTOR_LAKE_HYLIA_OBJECTS)->destroy = BgSpot06Objects_rDestroy;
 
-    gActorOverlayTable[0xE0].initInfo->update = EnAnubice_rUpdate;
+    PROFILE(ACTOR_TWINROVA)->init    = Boss_Tw_rInit;
+    PROFILE(ACTOR_TWINROVA)->update  = Boss_Tw_rUpdate;
+    PROFILE(ACTOR_TWINROVA)->draw    = Boss_Tw_rDraw;
+    PROFILE(ACTOR_TWINROVA)->destroy = Boss_Tw_rDestroy;
 
-    gActorOverlayTable[0xE6].initInfo->init = BgBdanSwitch_rInit;
+    PROFILE(ACTOR_ANUBIS)->update = EnAnubice_rUpdate;
 
-    gActorOverlayTable[0xE7].initInfo->init = EnMa1_rInit;
+    PROFILE(ACTOR_JABU_SWITCH)->init = BgBdanSwitch_rInit;
 
-    gActorOverlayTable[0xE8].initInfo->update = BossGanon_rUpdate;
+    PROFILE(ACTOR_MALON_CHILD)->init = EnMa1_rInit;
 
-    gActorOverlayTable[0xEC].initInfo->init = EnNy_rInit;
+    PROFILE(ACTOR_GANONDORF)->update = BossGanon_rUpdate;
 
-    gActorOverlayTable[0xF1].initInfo->init    = ItemOcarina_rInit;
-    gActorOverlayTable[0xF1].initInfo->destroy = ItemOcarina_rDestroy;
-    gActorOverlayTable[0xF1].initInfo->draw    = ItemOcarina_rDraw;
+    PROFILE(ACTOR_SPIKE)->init = EnNy_rInit;
 
-    gActorOverlayTable[0xFE].initInfo->init   = Fishing_rInit;
-    gActorOverlayTable[0xFE].initInfo->update = Fishing_rUpdateFish;
-    gActorOverlayTable[0xFE].initInfo->draw   = Fishing_rDrawFish;
+    PROFILE(ACTOR_OCARINA)->init    = ItemOcarina_rInit;
+    PROFILE(ACTOR_OCARINA)->destroy = ItemOcarina_rDestroy;
+    PROFILE(ACTOR_OCARINA)->draw    = ItemOcarina_rDraw;
 
-    gActorOverlayTable[0xFF].initInfo->update = ObjOshihiki_rUpdate;
+    PROFILE(ACTOR_FISHING)->init   = Fishing_rInit;
+    PROFILE(ACTOR_FISHING)->update = Fishing_rUpdateFish;
+    PROFILE(ACTOR_FISHING)->draw   = Fishing_rDrawFish;
 
-    gActorOverlayTable[0x104].initInfo->init = BgSpot01Idomizu_rInit;
+    PROFILE(ACTOR_PUSHBLOCK)->update = ObjOshihiki_rUpdate;
 
-    gActorOverlayTable[0x107].initInfo->update = BgSpot15Rrbox_rUpdate;
+    PROFILE(ACTOR_WELL_WATER)->init = BgSpot01Idomizu_rInit;
 
-    gActorOverlayTable[0x10F].initInfo->init    = ItemEtcetera_rInit;
-    gActorOverlayTable[0x10F].initInfo->destroy = ItemEtcetera_rDestroy;
-    gActorOverlayTable[0x10F].initInfo->update  = ItemEtcetera_rUpdate;
+    PROFILE(ACTOR_MILK_CRATE)->update = BgSpot15Rrbox_rUpdate;
 
-    gActorOverlayTable[0x113].initInfo->init = EnIk_rInit;
+    PROFILE(ACTOR_ITEM_ETCETERA)->init    = ItemEtcetera_rInit;
+    PROFILE(ACTOR_ITEM_ETCETERA)->destroy = ItemEtcetera_rDestroy;
+    PROFILE(ACTOR_ITEM_ETCETERA)->update  = ItemEtcetera_rUpdate;
 
-    gActorOverlayTable[0x115].initInfo->update = EnSkj_rUpdate;
+    PROFILE(ACTOR_IRON_KNUCKLE)->init = EnIk_rInit;
 
-    gActorOverlayTable[0x11A].initInfo->update = EnDns_rUpdate;
+    PROFILE(ACTOR_SKULL_KID)->update = EnSkj_rUpdate;
 
-    gActorOverlayTable[0x11B].initInfo->update = NULL;
+    PROFILE(ACTOR_BUSINESS_SCRUB_SALESMAN)->update = EnDns_rUpdate;
 
-    gActorOverlayTable[0x11D].initInfo->type         = ACTORTYPE_ENEMY; // Flying Pot
-    gActorOverlayTable[0x11D].initInfo->draw         = EnTuboTrap_rDraw;
-    gActorOverlayTable[0x11D].initInfo->instanceSize = sizeof(EnTuboTrap);
+    PROFILE(ACTOR_NAVI_MESSAGE)->update = NULL;
 
-    gActorOverlayTable[0x122].initInfo->destroy = EnPoRelay_rDestroy;
+    PROFILE(ACTOR_FLYING_POT)->type         = ACTORTYPE_ENEMY;
+    PROFILE(ACTOR_FLYING_POT)->draw         = EnTuboTrap_rDraw;
+    PROFILE(ACTOR_FLYING_POT)->instanceSize = sizeof(EnTuboTrap);
 
-    gActorOverlayTable[0x126].initInfo->init   = ObjBean_rInit;
-    gActorOverlayTable[0x126].initInfo->update = ObjBean_rUpdate;
+    PROFILE(ACTOR_DAMPE_GHOST)->destroy = EnPoRelay_rDestroy;
 
-    gActorOverlayTable[0x12A].initInfo->init = ObjSwitch_rInit;
+    PROFILE(ACTOR_BEAN_PLANT)->init   = ObjBean_rInit;
+    PROFILE(ACTOR_BEAN_PLANT)->update = ObjBean_rUpdate;
 
-    gActorOverlayTable[0x12C].initInfo->update = ObjLift_rUpdate;
+    PROFILE(ACTOR_SWITCH)->init = ObjSwitch_rInit;
 
-    gActorOverlayTable[0x131].initInfo->update = EnExRuppy_rUpdate;
+    PROFILE(ACTOR_OBJ_LIFT)->update = ObjLift_rUpdate;
 
-    gActorOverlayTable[0x133].initInfo->update = EnDaiku_rUpdate;
+    PROFILE(ACTOR_SPARKLING_RUPEE)->update = EnExRuppy_rUpdate;
 
-    gActorOverlayTable[0x138].initInfo->init   = EnGe1_rInit;
-    gActorOverlayTable[0x138].initInfo->update = EnGe1_rUpdate;
+    PROFILE(ACTOR_CARPENTER)->update = EnDaiku_rUpdate;
 
-    gActorOverlayTable[0x145].initInfo->init = BgSpot01Idosoko_rInit;
+    PROFILE(ACTOR_GERUDO_WHITE)->init   = EnGe1_rInit;
+    PROFILE(ACTOR_GERUDO_WHITE)->update = EnGe1_rUpdate;
 
-    gActorOverlayTable[0x147].initInfo->update = EnWonderTalk_rUpdate;
+    PROFILE(ACTOR_WELL_STONE)->init = BgSpot01Idosoko_rInit;
 
-    gActorOverlayTable[0x14D].initInfo->init   = EnOwl_DespawnInit; // Despawns unnecessary owls
-    gActorOverlayTable[0x14D].initInfo->update = EnOwl_rUpdate;
+    PROFILE(ACTOR_CHECKABLE_SPOT)->update = EnWonderTalk_rUpdate;
 
-    gActorOverlayTable[0x14E].initInfo->init   = EnIshi_rInit;
-    gActorOverlayTable[0x14E].initInfo->update = EnIshi_rUpdate;
+    PROFILE(ACTOR_OWL)->init   = EnOwl_DespawnInit; // Despawns unnecessary owls
+    PROFILE(ACTOR_OWL)->update = EnOwl_rUpdate;
 
-    gActorOverlayTable[0x153].initInfo->update = EnFu_rUpdate;
+    PROFILE(ACTOR_LIFTABLE_ROCK)->init   = EnIshi_rInit;
+    PROFILE(ACTOR_LIFTABLE_ROCK)->update = EnIshi_rUpdate;
 
-    gActorOverlayTable[0x155].initInfo->init = EnChanger_rInit;
+    PROFILE(ACTOR_WINDMILL_MAN)->update = EnFu_rUpdate;
 
-    gActorOverlayTable[0x15E].initInfo->init = EnGanonOrgan_rInit;
+    PROFILE(ACTOR_CHEST_MINIGAME)->init = EnChanger_rInit;
 
-    gActorOverlayTable[0x164].initInfo->update = EnKz_rUpdate;
+    PROFILE(ACTOR_GANONDORF_ORGAN)->init = EnGanonOrgan_rInit;
 
-    gActorOverlayTable[0x168].initInfo->init    = EnExItem_rInit;
-    gActorOverlayTable[0x168].initInfo->destroy = EnExItem_rDestroy;
+    PROFILE(ACTOR_KING_ZORA)->update = EnKz_rUpdate;
 
-    gActorOverlayTable[0x172].initInfo->update = DoorGerudo_rUpdate;
+    PROFILE(ACTOR_EX_ITEM)->init    = EnExItem_rInit;
+    PROFILE(ACTOR_EX_ITEM)->destroy = EnExItem_rDestroy;
 
-    gActorOverlayTable[0x175].initInfo->init = EnPoField_rInit;
+    PROFILE(ACTOR_TITLE_SCREEN)->init = EnMag_rInit; // Setup the title screen logo edits
 
-    gActorOverlayTable[0x174].initInfo->update = DemoGt_rUpdate;
+    PROFILE(ACTOR_DOOR_GERUDO)->update = DoorGerudo_rUpdate;
 
-    gActorOverlayTable[0x17C].initInfo->init = EnTakaraMan_rInit;
+    PROFILE(ACTOR_COLLAPSING_CASTLE)->update = DemoGt_rUpdate;
 
-    gActorOverlayTable[0x17E].initInfo->update = OceffSpot_rUpdate;
+    PROFILE(ACTOR_FIELD_POE)->init = EnPoField_rInit;
 
-    gActorOverlayTable[0x185].initInfo->update = EnWonderTalk2_rUpdate;
+    PROFILE(ACTOR_CHEST_SHOP_OWNER)->init = EnTakaraMan_rInit;
 
-    gActorOverlayTable[0x188].initInfo->update = EnSsh_rUpdate;
+    PROFILE(ACTOR_SONG_SUN)->update = OceffSpot_rUpdate;
 
-    gActorOverlayTable[0x18A].initInfo->update = OceffWipe_rUpdate;
-    gActorOverlayTable[0x18B].initInfo->update = OceffStorm_rUpdate;
+    PROFILE(ACTOR_DIALOG_SPOT)->update = EnWonderTalk2_rUpdate;
 
-    gActorOverlayTable[0x191].initInfo->init   = BgSpot12Saku_rInit;
-    gActorOverlayTable[0x191].initInfo->update = BgSpot12Saku_rUpdate;
+    PROFILE(ACTOR_CURSED_SKULLTULA_MAN)->update = EnSsh_rUpdate;
 
-    gActorOverlayTable[0x192].initInfo->init = EnHintnuts_rInit;
+    PROFILE(ACTOR_SONG_ZL_SOT)->update = OceffWipe_rUpdate;
 
-    gActorOverlayTable[0x193].initInfo->update = EnNutsball_rUpdate;
+    PROFILE(ACTOR_SONG_STORMS)->update = OceffStorm_rUpdate;
 
-    gActorOverlayTable[0x195].initInfo->init = EnShopnuts_rInit;
+    PROFILE(ACTOR_GATE_GTG)->init   = BgSpot12Saku_rInit;
+    PROFILE(ACTOR_GATE_GTG)->update = BgSpot12Saku_rUpdate;
 
-    gActorOverlayTable[0x197].initInfo->update = EnGeldB_rUpdate;
-    gActorOverlayTable[0x197].initInfo->draw   = EnGeldB_rDraw;
+    PROFILE(ACTOR_HINT_DEKU_SCRUB)->init = EnHintnuts_rInit;
 
-    gActorOverlayTable[0x198].initInfo->update = OceffWipe2_rUpdate;
-    gActorOverlayTable[0x199].initInfo->update = OceffWipe3_rUpdate;
+    PROFILE(ACTOR_DEKU_SCRUB_NUT)->update = EnNutsball_rUpdate;
 
-    gActorOverlayTable[0x19C].initInfo->init    = EnSi_rInit;
-    gActorOverlayTable[0x19C].initInfo->destroy = EnSi_rDestroy;
-    gActorOverlayTable[0x19C].initInfo->update  = EnSi_rUpdate;
-    gActorOverlayTable[0x19C].initInfo->draw    = EnSi_rDraw;
+    PROFILE(ACTOR_BUSINESS_SCRUB_ENEMY)->init = EnShopnuts_rInit;
 
-    gActorOverlayTable[0x1A3].initInfo->update = EnDntNomal_rUpdate;
+    PROFILE(ACTOR_GERUDO_FIGHTER)->update = EnGeldB_rUpdate;
+    PROFILE(ACTOR_GERUDO_FIGHTER)->draw   = EnGeldB_rDraw;
 
-    gActorOverlayTable[0x1AB].initInfo->update = ObjMure3_rUpdate;
+    PROFILE(ACTOR_SONG_EPONA)->update = OceffWipe2_rUpdate;
 
-    gActorOverlayTable[0x1B0].initInfo->update = EnSkb_rUpdate;
+    PROFILE(ACTOR_SONG_SARIA)->update = OceffWipe3_rUpdate;
 
-    gActorOverlayTable[0x1B8].initInfo->update = EnGb_rUpdate;
+    PROFILE(ACTOR_SKULL_TOKEN)->init    = EnSi_rInit;
+    PROFILE(ACTOR_SKULL_TOKEN)->destroy = EnSi_rDestroy;
+    PROFILE(ACTOR_SKULL_TOKEN)->update  = EnSi_rUpdate;
+    PROFILE(ACTOR_SKULL_TOKEN)->draw    = EnSi_rDraw;
 
-    gActorOverlayTable[0x1B9].initInfo->init = EnGs_rInit;
+    PROFILE(ACTOR_DEKU_SCRUB_MINIGAME)->update = EnDntNomal_rUpdate;
 
-    gActorOverlayTable[0x1C0].initInfo->update = EnCrow_rUpdate;
+    PROFILE(ACTOR_RUPEE_PATTERN)->update = ObjMure3_rUpdate;
 
-    gActorOverlayTable[0x1CB].initInfo->update = OceffWipe4_rUpdate;
+    PROFILE(ACTOR_STALCHILD)->update = EnSkb_rUpdate;
 
-    gActorOverlayTable[0x1C6].initInfo->init    = EnCow_rInit;
-    gActorOverlayTable[0x1C6].initInfo->destroy = EnCow_rDestroy;
+    PROFILE(ACTOR_POE_COLLECTOR)->update = EnGb_rUpdate;
 
-    gActorOverlayTable[0x1D2].initInfo->update = ObjHamishi_rUpdate;
+    PROFILE(ACTOR_GOSSIP_STONE)->init = EnGs_rInit;
+
+    PROFILE(ACTOR_GUAY)->update = EnCrow_rUpdate;
+
+    PROFILE(ACTOR_SONG_SCARECROW)->update = OceffWipe4_rUpdate;
+
+    PROFILE(ACTOR_COW)->init    = EnCow_rInit;
+    PROFILE(ACTOR_COW)->destroy = EnCow_rDestroy;
+
+    PROFILE(ACTOR_BOULDER_RED)->update = ObjHamishi_rUpdate;
+
+#undef PROFILE
 
     // Define custom object IDs to be by default the same as the base objects they're based on
     const struct {

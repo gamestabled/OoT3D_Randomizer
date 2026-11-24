@@ -358,7 +358,7 @@ void Enemizer_MoveSpecificEnemies(ActorEntry* actorEntry) {
 }
 
 static void Enemizer_SpawnObjectsForActor(s16 actorId, s16 params) {
-    Object_FindEntryOrSpawn(gActorOverlayTable[actorId].initInfo->objectId);
+    Object_FindEntryOrSpawn(gActorOverlayTable[actorId].profile->objectId);
 
     switch (actorId) {
         case ACTOR_POE: // actor profile only points to object 1

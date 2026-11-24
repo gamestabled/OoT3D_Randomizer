@@ -15,7 +15,7 @@ void EnLinkPuppet_Destroy(Actor* thisx, GlobalContext* globalCtx);
 void EnLinkPuppet_Update(Actor* thisx, GlobalContext* globalCtx);
 void EnLinkPuppet_Draw(Actor* thisx, GlobalContext* globalCtx);
 
-ActorInit EnLinkPuppet_InitVars = {
+ActorProfile EnLinkPuppet_InitVars = {
     0x1,           // ID
     ACTORTYPE_NPC, // Type
     0xFF,          // Room

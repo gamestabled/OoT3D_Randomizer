@@ -11,6 +11,6 @@ typedef struct {
     ColliderCylinder collider;
 } EnLinkPuppet;
 
-extern ActorInit EnLinkPuppet_InitVars;
+extern ActorProfile EnLinkPuppet_InitVars;
 
 #endif //_LINK_PUPPET_H_
