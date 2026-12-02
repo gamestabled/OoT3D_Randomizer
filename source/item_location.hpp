@@ -19,8 +19,6 @@
 #include <unistd.h>
 #include <vector>
 
-class Entrance;
-
 enum class ItemLocationType {
     Base,
     Chest,
@@ -113,14 +111,11 @@ class SpoilerCollectionCheck {
 class ItemLocation {
   public:
     ItemLocation() = default;
-    ItemLocation(u8 scene_, ItemLocationType type_, u8 flag_, std::string name_, HintKey hintKey_, ItemKey vanillaItem_,
-                 std::vector<Category> categories_, u16 price_ = 0,
-                 SpoilerCollectionCheck collectionCheck_           = SpoilerCollectionCheck(),
-                 SpoilerCollectionCheckGroup collectionCheckGroup_ = SpoilerCollectionCheckGroup::GROUP_NO_GROUP)
-        : scene(scene_), type(type_), flag(flag_), name(std::move(name_)), hintKey(hintKey_), vanillaItem(vanillaItem_),
-          categories(std::move(categories_)), price(price_), collectionCheck(collectionCheck_),
-          collectionCheckGroup(collectionCheckGroup_) {
-        OnInit();
+
+    static void InitTable(void);
+
+    static ItemLocation& Get(LocationKey locKey) {
+        return table[locKey];
     }
 
     ItemOverride_Key Key() const {
@@ -295,150 +290,11 @@ class ItemLocation {
         return overridden;
     }
 
-    void AddExcludeOption() {
-        // setting description  /*--------------------------------------------------*/
-        std::string_view desc = "Decide which locations you want to exclude from\n"
-                                "the location pool. Locations that require an item\n"
-                                "to be placed at them based on your current\n"
-                                "settings cannot be excluded and won't be shown\n"
-                                "unless you change your settings.\n"
-                                "\n"
-                                "If you exclude too many locations, it might not\n"
-                                "be possible to fill the world.";
-
-        // add option to forbid any location from progress items
-        if (name.length() < 23) {
-            excludedOption = Option::Bool(name, { "Include", "Exclude" }, { desc });
-        } else {
-            // insert a newline character if the text is too long for one row
-            size_t lastSpace        = name.rfind(' ', 23);
-            std::string settingText = name;
-            settingText.replace(lastSpace, 1, "\n ");
-
-            excludedOption = Option::Bool(settingText, { "Include", "Exclude" }, { desc });
-        }
-
-        Settings::excludeLocationsOptionsVector[collectionCheckGroup].push_back(&excludedOption);
-    }
-
-    static auto Base(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, const ItemKey vanillaItem,
-                     std::vector<Category>&& categories,
-                     SpoilerCollectionCheck collectionCheck           = SpoilerCollectionCheck(),
-                     SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,       ItemLocationType::Base, flag, std::move(name), hintKey,
-                             vanillaItem, std::move(categories),  0,    collectionCheck, collectionCheckGroup };
-    }
-
-    static auto Chest(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, const ItemKey vanillaItem,
-                      std::vector<Category>&& categories,
-                      SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,
-                             ItemLocationType::Chest,
-                             flag,
-                             std::move(name),
-                             hintKey,
-                             vanillaItem,
-                             std::move(categories),
-                             0,
-                             SpoilerCollectionCheck(SpoilerCollectionCheckType::SPOILER_CHK_CHEST, scene, flag),
-                             collectionCheckGroup };
-    }
-
-    static auto Chest(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, const ItemKey vanillaItem,
-                      std::vector<Category>&& categories, SpoilerCollectionCheck collectionCheck,
-                      SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,       ItemLocationType::Chest, flag, std::move(name), hintKey,
-                             vanillaItem, std::move(categories),   0,    collectionCheck, collectionCheckGroup };
-    }
-
-    static auto
-    Collectable(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, const ItemKey vanillaItem,
-                std::vector<Category>&& categories,
-                SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,
-                             ItemLocationType::Collectable,
-                             flag,
-                             std::move(name),
-                             hintKey,
-                             vanillaItem,
-                             std::move(categories),
-                             0,
-                             SpoilerCollectionCheck(SpoilerCollectionCheckType::SPOILER_CHK_COLLECTABLE, scene, flag),
-                             collectionCheckGroup };
-    }
-
-    static auto
-    Collectable(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, const ItemKey vanillaItem,
-                std::vector<Category>&& categories, SpoilerCollectionCheck collectionCheck,
-                SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,       ItemLocationType::Collectable, flag, std::move(name), hintKey,
-                             vanillaItem, std::move(categories),         0,    collectionCheck, collectionCheckGroup };
-    }
-
-    static auto
-    GSToken(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, std::vector<Category>&& categories,
-            SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,
-                             ItemLocationType::GSToken,
-                             flag,
-                             std::move(name),
-                             hintKey,
-                             GOLD_SKULLTULA_TOKEN,
-                             std::move(categories),
-                             0,
-                             SpoilerCollectionCheck(SpoilerCollectionCheckType::SPOILER_CHK_GOLD_SKULLTULA, scene,
-                                                    flag),
-                             collectionCheckGroup };
-    }
-
-    static auto
-    GrottoScrub(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, const ItemKey vanillaItem,
-                std::vector<Category>&& categories, SpoilerCollectionCheck collectionCheck = SpoilerCollectionCheck(),
-                SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,       ItemLocationType::GrottoScrub, flag, std::move(name), hintKey,
-                             vanillaItem, std::move(categories),         0,    collectionCheck, collectionCheckGroup };
-    }
-
-    static auto
-    Delayed(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, const ItemKey vanillaItem,
-            std::vector<Category>&& categories, SpoilerCollectionCheck collectionCheck = SpoilerCollectionCheck(),
-            SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,       ItemLocationType::Delayed, flag, std::move(name), hintKey,
-                             vanillaItem, std::move(categories),     0,    collectionCheck, collectionCheckGroup };
-    }
-
-    static auto Reward(u8 scene, u8 flag, std::string&& name, const HintKey hintKey, const ItemKey vanillaItem,
-                       std::vector<Category>&& categories,
-                       SpoilerCollectionCheck collectionCheck           = SpoilerCollectionCheck(),
-                       SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
-        return ItemLocation{ scene,       ItemLocationType::TempleReward, flag, std::move(name), hintKey,
-                             vanillaItem, std::move(categories),          0,    collectionCheck, collectionCheckGroup };
-    }
-
-    static auto OtherHint(u8 scene, u8 flag, std::string&& name, std::vector<Category>&& categories) {
-        return ItemLocation{ scene, ItemLocationType::OtherHint, flag, std::move(name), NONE,
-                             NONE,  std::move(categories) };
-    }
-
-    static auto HintStone(u8 scene, u8 flag, std::string&& name, std::vector<Category>&& categories) {
-        return ItemLocation{ scene, ItemLocationType::HintStone, flag, std::move(name), NONE,
-                             NONE,  std::move(categories) };
-    }
-
-    void ResetVariables() {
-        checked            = false;
-        addedToPool        = false;
-        placedItem         = NONE;
-        delayedItem        = NONE;
-        hintedAt           = false;
-        isHintable         = false;
-        price              = 0;
-        hasShopsanityPrice = false;
-        overridden         = false;
-    }
+    void AddExcludeOption(void);
+    void ResetVariables(void);
 
   private:
-    void OnInit(void);
+    static std::array<ItemLocation, KEY_ENUM_MAX> table;
 
     u8 scene;
     ItemLocationType type;
@@ -461,6 +317,138 @@ class ItemLocation {
     AreaKey parentRegion    = NONE;
     bool hasShopsanityPrice = false;
     bool overridden         = false;
+
+    ItemLocation(u8 scene_, ItemLocationType type_, u8 flag_, std::string name_, HintKey hintKey_, ItemKey vanillaItem_,
+                 std::vector<Category> categories_, u16 price_ = 0,
+                 SpoilerCollectionCheck collectionCheck_           = SpoilerCollectionCheck(),
+                 SpoilerCollectionCheckGroup collectionCheckGroup_ = SpoilerCollectionCheckGroup::GROUP_NO_GROUP)
+        : scene(scene_), type(type_), flag(flag_), name(std::move(name_)), hintKey(hintKey_), vanillaItem(vanillaItem_),
+          categories(std::move(categories_)), price(price_), collectionCheck(collectionCheck_),
+          collectionCheckGroup(collectionCheckGroup_) {
+        OnInit();
+    }
+
+    void OnInit(void);
+
+    static void InitTable_Overworld(void);
+    static void InitTable_Dungeons(void);
+    static void InitTable_GoldSkulltulas(void);
+    static void InitTable_Misc(void);
+    static void InitTable_Shops(void);
+    static void InitTable_Rupees(void);
+    static void InitTable_Hearts(void);
+    static void InitTable_Hints(void);
+
+    static void Base(LocationKey locKey, u8 scene, u8 flag, std::string&& name, ItemKey vanillaItem,
+                     std::vector<Category>&& categories,
+                     SpoilerCollectionCheck collectionCheck           = SpoilerCollectionCheck(),
+                     SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] =
+            ItemLocation{ scene,       ItemLocationType::Base, flag, std::move(name), locKey,
+                          vanillaItem, std::move(categories),  0,    collectionCheck, collectionCheckGroup };
+    }
+
+    static void Chest(LocationKey locKey, u8 scene, u8 flag, std::string&& name, ItemKey vanillaItem,
+                      std::vector<Category>&& categories,
+                      SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] =
+            ItemLocation{ scene,
+                          ItemLocationType::Chest,
+                          flag,
+                          std::move(name),
+                          locKey,
+                          vanillaItem,
+                          std::move(categories),
+                          0,
+                          SpoilerCollectionCheck(SpoilerCollectionCheckType::SPOILER_CHK_CHEST, scene, flag),
+                          collectionCheckGroup };
+    }
+
+    static void Chest(LocationKey locKey, u8 scene, u8 flag, std::string&& name, ItemKey vanillaItem,
+                      std::vector<Category>&& categories, SpoilerCollectionCheck collectionCheck,
+                      SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] =
+            ItemLocation{ scene,       ItemLocationType::Chest, flag, std::move(name), locKey,
+                          vanillaItem, std::move(categories),   0,    collectionCheck, collectionCheckGroup };
+    }
+
+    static void
+    Collectable(LocationKey locKey, u8 scene, u8 flag, std::string&& name, ItemKey vanillaItem,
+                std::vector<Category>&& categories,
+                SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] =
+            ItemLocation{ scene,
+                          ItemLocationType::Collectable,
+                          flag,
+                          std::move(name),
+                          locKey,
+                          vanillaItem,
+                          std::move(categories),
+                          0,
+                          SpoilerCollectionCheck(SpoilerCollectionCheckType::SPOILER_CHK_COLLECTABLE, scene, flag),
+                          collectionCheckGroup };
+    }
+
+    static void
+    Collectable(LocationKey locKey, u8 scene, u8 flag, std::string&& name, ItemKey vanillaItem,
+                std::vector<Category>&& categories, SpoilerCollectionCheck collectionCheck,
+                SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] =
+            ItemLocation{ scene,       ItemLocationType::Collectable, flag, std::move(name), locKey,
+                          vanillaItem, std::move(categories),         0,    collectionCheck, collectionCheckGroup };
+    }
+
+    // param1 and param2 are parts of the token actor's params
+    static void
+    GSToken(LocationKey locKey, u8 param1, u8 param2, std::string&& name, std::vector<Category>&& categories,
+            SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] = ItemLocation{ param1,
+                                      ItemLocationType::GSToken,
+                                      param2,
+                                      std::move(name),
+                                      locKey,
+                                      GOLD_SKULLTULA_TOKEN,
+                                      std::move(categories),
+                                      0,
+                                      SpoilerCollectionCheck(SpoilerCollectionCheckType::SPOILER_CHK_GOLD_SKULLTULA,
+                                                             param1, param2),
+                                      collectionCheckGroup };
+    }
+
+    static void
+    GrottoScrub(LocationKey locKey, u8 respawnData, u8 flag, std::string&& name, ItemKey vanillaItem,
+                std::vector<Category>&& categories, SpoilerCollectionCheck collectionCheck = SpoilerCollectionCheck(),
+                SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] =
+            ItemLocation{ respawnData, ItemLocationType::GrottoScrub, flag, std::move(name), locKey,
+                          vanillaItem, std::move(categories),         0,    collectionCheck, collectionCheckGroup };
+    }
+
+    static void
+    Delayed(LocationKey locKey, u8 flag, std::string&& name, ItemKey vanillaItem, std::vector<Category>&& categories,
+            SpoilerCollectionCheck collectionCheck           = SpoilerCollectionCheck(),
+            SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] =
+            ItemLocation{ 0xFF,        ItemLocationType::Delayed, flag, std::move(name), locKey,
+                          vanillaItem, std::move(categories),     0,    collectionCheck, collectionCheckGroup };
+    }
+
+    static void Reward(LocationKey locKey, u8 flag, std::string&& name, ItemKey vanillaItem,
+                       std::vector<Category>&& categories,
+                       SpoilerCollectionCheck collectionCheck           = SpoilerCollectionCheck(),
+                       SpoilerCollectionCheckGroup collectionCheckGroup = SpoilerCollectionCheckGroup::GROUP_NO_GROUP) {
+        table[locKey] =
+            ItemLocation{ 0xFF,        ItemLocationType::TempleReward, flag, std::move(name), locKey,
+                          vanillaItem, std::move(categories),          0,    collectionCheck, collectionCheckGroup };
+    }
+
+    static void OtherHint(LocationKey locKey, u8 flag, std::string&& name) {
+        table[locKey] = ItemLocation{ 0, ItemLocationType::OtherHint, flag, std::move(name), NONE, NONE, {} };
+    }
+
+    static void HintStone(LocationKey locKey, u8 flag, std::string&& name) {
+        table[locKey] = ItemLocation{ 0, ItemLocationType::HintStone, flag, std::move(name), NONE, NONE, {} };
+    }
 };
 
 class ItemOverride_Compare {
@@ -470,9 +458,9 @@ class ItemOverride_Compare {
     }
 };
 
-void LocationTable_Init();
-
-ItemLocation* Location(LocationKey locKey);
+static inline ItemLocation* Location(LocationKey locKey) {
+    return &ItemLocation::Get(locKey);
+}
 
 extern std::vector<std::vector<LocationKey>> ShopLocationLists;
 
