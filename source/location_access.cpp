@@ -3,7 +3,7 @@
 #include "dungeon.hpp"
 #include "entrance.hpp"
 #include "gold_skulltulas.hpp"
-#include "item_list.hpp"
+#include "item.hpp"
 #include "item_location.hpp"
 #include "item_pool.hpp"
 #include "logic.hpp"

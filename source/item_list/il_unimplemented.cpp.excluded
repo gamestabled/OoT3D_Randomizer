@@ -1,0 +1,347 @@
+#include "item.hpp"
+
+#include "logic.hpp"
+
+#include "s_item.h"
+
+void Item::InitTable_Unimplemented(void) {
+    using namespace Logic;
+
+    // Cuccos
+    Set(CUCCO, ITEMTYPE_ITEM, GI_CUCCO, ITEMCLASS_ADVANCEMENT, &Cucco,
+        Text({
+            .english = "Cucco",
+            .french{
+                .NA = "Poulette",
+                .EU = "Cocotte",
+            },
+            .spanish = "Cuco",
+            .italian = "Coccò",
+            .german  = "Huhn",
+        }));
+    Set(POCKET_CUCCO, ITEMTYPE_ITEM, GI_POCKET_CUCCO, ITEMCLASS_ADVANCEMENT, &PocketCucco,
+        Text({
+            .english = "Pocket Cucco",
+            .french{
+                .NA = "Poulette de poche",
+                .EU = "Cocotte de poche",
+            },
+            .spanish = "Cuco de bolsillo",
+            .italian = "Coccò tascabile",
+            .german  = "Kiki",
+        }));
+
+    // Masks
+    Set(KEATON_MASK, ITEMTYPE_ITEM, GI_MASK_KEATON, ITEMCLASS_ADVANCEMENT, &KeatonMask,
+        Text({
+            .english = "Keaton Mask",
+            .french{
+                .NA = "Masque Keaton",
+                .EU = "Masque de renard",
+            },
+            .spanish = "Máscara de Keaton",
+            .italian = "Maschera Keaton",
+            .german  = "Fuchs-Maske",
+        }));
+    Set(SKULL_MASK, ITEMTYPE_ITEM, GI_MASK_SKULL, ITEMCLASS_ADVANCEMENT, &SkullMask,
+        Text({
+            .english = "Skull Mask",
+            .french  = "Masque de mort",
+            .spanish = "Máscara de calavera",
+            .italian = "Maschera Teschio",
+            .german  = "Schädel-Maske",
+        }));
+    Set(SPOOKY_MASK, ITEMTYPE_ITEM, GI_MASK_SPOOKY, ITEMCLASS_ADVANCEMENT, &SpookyMask,
+        Text({
+            .english = "Spooky Mask",
+            .french{
+                .NA = "Masque épeurant",
+                .EU = "Masque d'effroi",
+            },
+            .spanish = "Máscara tenebrosa",
+            .italian = "Maschera spaventosa",
+            .german  = "Geister-Maske",
+        }));
+    Set(BUNNY_HOOD, ITEMTYPE_ITEM, GI_MASK_BUNNY, ITEMCLASS_ADVANCEMENT, &BunnyHood,
+        Text({
+            .english = "Bunny Hood",
+            .french{
+                .NA = "Oreilles de lapin",
+                .EU = "Masque de lapin",
+            },
+            .spanish = "Capucha de conejo",
+            .italian = "Orecchie da coniglio",
+            .german  = "Hasenohren",
+        }));
+    Set(GORON_MASK, ITEMTYPE_ITEM, GI_MASK_GORON, ITEMCLASS_ADVANCEMENT, &GoronMask,
+        Text({
+            .english = "Goron Mask",
+            .french{
+                .NA = "Masque Goron",
+                .EU = "Masque de Goron",
+            },
+            .spanish = "Máscara Goron",
+            .italian = "Maschera Goron",
+            .german  = "Goronen-Maske",
+        }));
+    Set(ZORA_MASK, ITEMTYPE_ITEM, GI_MASK_ZORA, ITEMCLASS_ADVANCEMENT, &ZoraMask,
+        Text({
+            .english = "Zora Mask",
+            .french{
+                .NA = "Masque Zora",
+                .EU = "Masque de Zora",
+            },
+            .spanish = "Máscara Zora",
+            .italian = "Maschera Zora",
+            .german  = "Zora-Maske",
+        }));
+    Set(GERUDO_MASK, ITEMTYPE_ITEM, GI_MASK_GERUDO, ITEMCLASS_ADVANCEMENT, &GerudoMask,
+        Text({
+            .english = "Gerudo Mask",
+            .french{
+                .NA = "Masque Gerudo",
+                .EU = "Masque de Gerudo",
+            },
+            .spanish = "Máscara Gerudo",
+            .italian = "Maschera Gerudo",
+            .german  = "Gerudo-Maske",
+        }));
+    Set(MASK_OF_TRUTH, ITEMTYPE_ITEM, GI_MASK_MASK, ITEMCLASS_ADVANCEMENT, &MaskofTruth,
+        Text({
+            .english = "Mask of Truth",
+            .french  = "Masque de vérité",
+            .spanish = "Máscara de la Verdad",
+            .italian = "Maschera della verità",
+            .german  = "Maske des Wissens",
+        }));
+
+    // Fixed non-progressive items
+    Set(HOOKSHOT, ITEMTYPE_ITEM, 0x80, ITEMCLASS_ADVANCEMENT, &ProgressiveHookshot,
+        Text({
+            .english = "Hookshot",
+            .french  = "Grappin",
+            .spanish = "Gancho",
+            .italian = "Arpione",
+            .german  = "Fanghaken",
+        }));
+    Set(LONGSHOT, ITEMTYPE_ITEM, 0x80, ITEMCLASS_ADVANCEMENT, &ProgressiveHookshot,
+        Text({
+            .english = "Longshot",
+            .french{
+                .NA = "Supergrappin",
+                .EU = "Super grappin",
+            },
+            .spanish = "Supergancho",
+            .italian = "Super arpione",
+            .german  = "Enterhaken",
+        }));
+    Set(FAIRY_OCARINA, ITEMTYPE_ITEM, 0x8B, ITEMCLASS_ADVANCEMENT, &ProgressiveOcarina,
+        Text({
+            .english = "Fairy Ocarina",
+            .french  = "Ocarina des fées",
+            .spanish = "Ocarina de las Hadas",
+            .italian = "Ocarina magica",
+            .german  = "Feen-Okarina",
+        }));
+    Set(OCARINA_OF_TIME, ITEMTYPE_ITEM, 0x8B, ITEMCLASS_ADVANCEMENT, &ProgressiveOcarina,
+        Text({
+            .english = "Ocarina of Time",
+            .french  = "Ocarina du temps",
+            .spanish = "Ocarina del Tiempo",
+            .italian = "Ocarina del Tempo",
+            .german  = "Okarina der Zeit",
+        }));
+    Set(BOMB_BAG, ITEMTYPE_ITEM, 0x82, ITEMCLASS_ADVANCEMENT, &ProgressiveBombBag,
+        Text({
+            .english = "Bomb Bag",
+            .french  = "Sac de bombes",
+            .spanish = "Saco de bombas",
+            .italian = "Portabombe (20 bombe)",
+            .german  = "Bombentasche",
+        }));
+    Set(BIG_BOMB_BAG, ITEMTYPE_ITEM, 0x82, ITEMCLASS_ADVANCEMENT, &ProgressiveBombBag,
+        Text({
+            .english = "Big Bomb Bag",
+            .french  = "Grand sac de bombes",
+            .spanish = "Saco de bombas grande",
+            .italian = "Portabombe grande (30 bombe)",
+            .german  = "Große Bombentasche",
+        }));
+    Set(BIGGEST_BOMB_BAG, ITEMTYPE_ITEM, 0x82, ITEMCLASS_ADVANCEMENT, &ProgressiveBombBag,
+        Text({
+            .english = "Biggest Bomb Bag",
+            .french  = "Énorme sac de bombes",
+            .spanish = "Saco de bombas gigante",
+            .italian = "Mega portabombe (40 bombe)",
+            .german  = "Riesen-Bombentasche",
+        }));
+    Set(FAIRY_BOW, ITEMTYPE_ITEM, 0x83, ITEMCLASS_ADVANCEMENT, &ProgressiveBow,
+        Text({
+            .english = "Fairy Bow",
+            .french  = "Arc des fées",
+            .spanish = "Arco de las Hadas",
+            .italian = "Arco magico",
+            .german  = "Feen-Bogen",
+        }));
+    Set(BIG_QUIVER, ITEMTYPE_ITEM, 0x83, ITEMCLASS_ADVANCEMENT, &ProgressiveBow,
+        Text({
+            .english = "Big Quiver",
+            .french  = "Grand carquois",
+            .spanish = "Carcaj grande",
+            .italian = "Faretra grande (40 frecce)",
+            .german  = "Großer Köcher",
+        }));
+    Set(BIGGEST_QUIVER, ITEMTYPE_ITEM, 0x83, ITEMCLASS_ADVANCEMENT, &ProgressiveBow,
+        Text({
+            .english = "Biggest Quiver",
+            .french  = "Énorme carquois",
+            .spanish = "Carcaj gigante",
+            .italian = "Mega faretra (50 frecce)",
+            .german  = "Riesenköcher",
+        }));
+    Set(FAIRY_SLINGSHOT, ITEMTYPE_ITEM, 0x84, ITEMCLASS_ADVANCEMENT, &ProgressiveBulletBag,
+        Text({
+            .english = "Fairy Slingshot",
+            .french  = "Lance-pierre des fées",
+            .spanish = "Resortera de las hadas",
+            .italian = "Fionda magica",
+            .german  = "Feen-Schleuder",
+        }));
+    Set(BIG_BULLET_BAG, ITEMTYPE_ITEM, 0x84, ITEMCLASS_ADVANCEMENT, &ProgressiveBulletBag,
+        Text({
+            .english = "Big Deku Seed Bullet Bag",
+            .french  = "Grand sac de graines Mojo",
+            .spanish = "Bolsa de semillas deku grande",
+            .italian = "Grande portasemi Deku (40 semi)",
+            .german  = "Große Munitionstasche für Deku-Kerne",
+        }));
+    Set(BIGGEST_BULLET_BAD, ITEMTYPE_ITEM, 0x84, ITEMCLASS_ADVANCEMENT, &ProgressiveBulletBag,
+        Text({
+            .english = "Biggest Deku Seed Bullet Bag",
+            .french  = "Énorme sac de graines Mojo",
+            .spanish = "Bolsa de semillas deku gigante",
+            .italian = "Mega portasemi Deku (50 semi)",
+            .german  = "Riesen-Munitionstasche für Deku-Kerne",
+        }));
+    Set(GORONS_BRACELET, ITEMTYPE_ITEM, 0x81, ITEMCLASS_ADVANCEMENT, &ProgressiveStrength,
+        Text({
+            .english = "Goron's Bracelet",
+            .french  = "Bracelet Goron",
+            .spanish = "Brazalete de los Goron",
+            .italian = "Bracciale dei Goron",
+            .german  = "Goronen-Armband",
+        }));
+    Set(SILVER_GAUNTLETS, ITEMTYPE_ITEM, 0x81, ITEMCLASS_ADVANCEMENT, &ProgressiveStrength,
+        Text({
+            .english = "Silver Gauntlets",
+            .french  = "Gantelets d'argent",
+            .spanish = "Guantes de plata",
+            .italian = "Guanti d'argento",
+            .german  = "Silberhandschuhe",
+        }));
+    Set(GOLDEN_GAUNTLETS, ITEMTYPE_ITEM, 0x81, ITEMCLASS_ADVANCEMENT, &ProgressiveStrength,
+        Text({
+            .english = "Golden Gauntlets",
+            .french  = "Gantelets d'or",
+            .spanish = "Guantes de oro",
+            .italian = "Guanti d'oro",
+            .german  = "Goldhandschuhe",
+        }));
+    Set(SILVER_SCALE, ITEMTYPE_ITEM, 0x86, ITEMCLASS_ADVANCEMENT, &ProgressiveScale,
+        Text({
+            .english = "Silver Scale",
+            .french  = "Écaille d'argent",
+            .spanish = "Escama de Plata",
+            .italian = "Squama d'argento",
+            .german  = "Silberne Schuppe",
+        }));
+    Set(GOLDEN_SCALE, ITEMTYPE_ITEM, 0x86, ITEMCLASS_ADVANCEMENT, &ProgressiveScale,
+        Text({
+            .english = "Golden Scale",
+            .french  = "Écaille d'or",
+            .spanish = "Escama de Oro",
+            .italian = "Squama d'oro",
+            .german  = "Goldene Schuppe",
+        }));
+    Set(ADULT_WALLET, ITEMTYPE_ITEM, 0x85, ITEMCLASS_ADVANCEMENT, &ProgressiveWallet,
+        Text({
+            .english = "Adult Wallet",
+            .french{
+                .NA = "Grande poche",
+                .EU = "Grande bourse",
+            },
+            .spanish = "Bolsa de adulto",
+            .italian = "Portarupie da adulto",
+            .german  = "Große Börse",
+        }));
+    Set(GIANT_WALLET, ITEMTYPE_ITEM, 0x85, ITEMCLASS_ADVANCEMENT, &ProgressiveWallet,
+        Text({
+            .english = "Giant Wallet",
+            .french{
+                .NA = "Poche de géant",
+                .EU = "Bourse de géant",
+            },
+            .spanish = "Bolsa gigante",
+            .italian = "Portarupie del gigante",
+            .german  = "Riesenbörse",
+        }));
+    Set(TYCOON_WALLET, ITEMTYPE_ITEM, 0x85, ITEMCLASS_ADVANCEMENT, &ProgressiveWallet,
+        Text({
+            .english = "Tycoon Wallet",
+            .french{
+                .NA = "Poche de star",
+                .EU = "Bourse de star",
+            },
+            .spanish = "Bolsa de ricachón",
+            .italian = "Portarupie di lusso",
+            .german  = "Tycoon-Börse",
+        }));
+    Set(DEKU_NUT_CAPACITY_30, ITEMTYPE_ITEM, 0x87, ITEMCLASS_NONE, &noVariable,
+        Text({
+            .english = "Deku Nut Capacity (30)",
+            .french  = "Capacité de noix Mojo (20)",
+            .spanish = "Capacidad de nueces deku (40)",
+            .italian = "Espansione per noci Deku (40)",
+            .german  = "Deku-Nuss-Kapazität (30)",
+        }));
+    Set(DEKU_NUT_CAPACITY_40, ITEMTYPE_ITEM, 0x87, ITEMCLASS_NONE, &noVariable,
+        Text({
+            .english = "Deku Nut Capacity (40)",
+            .french  = "Capacité de noix Mojo (30)",
+            .spanish = "Capacidad de nueces deku (50)",
+            .italian = "Espansione per noci Deku (50)",
+            .german  = "Deku-Nuss-Kapazität (40)",
+        }));
+    Set(DEKU_NUT_CAPACITY_20, ITEMTYPE_ITEM, 0x88, ITEMCLASS_NONE, &noVariable,
+        Text({
+            .english = "Deku Stick Capacity (20)",
+            .french  = "Capacité de bâtons Mojo (20)",
+            .spanish = "Capacidad de palos deku (20)",
+            .italian = "Espansione per rami Deku (20)",
+            .german  = "Deku-Stab-Kapazität (20)",
+        }));
+    Set(DEKU_NUT_CAPACITY_30, ITEMTYPE_ITEM, 0x88, ITEMCLASS_NONE, &noVariable,
+        Text({
+            .english = "Deku Nut Capacity (30)",
+            .french  = "Capacité de noix Mojo (20)",
+            .spanish = "Capacidad de nueces deku (40)",
+            .italian = "Espansione per rami Deku (30)",
+            .german  = "Deku-Stab-Kapazität (30)",
+        }));
+    Set(MAGIC_METER, ITEMTYPE_ITEM, 0x8A, ITEMCLASS_ADVANCEMENT, &ProgressiveMagic,
+        Text({
+            .english = "Magic Meter",
+            .french  = "Jauge de magie",
+            .spanish = "Poder mágico",
+            .italian = "Barra della magia",
+            .german  = "Magische Kraft",
+        }));
+    Set(ENHANCED_MAGIC_METER, ITEMTYPE_ITEM, 0x8A, ITEMCLASS_ADVANCEMENT, &ProgressiveMagic,
+        Text({
+            .english = "Enhanced Magic Meter",
+            .french  = "Jauge de magie améliorée",
+            .spanish = "Poder mágico mejorado",
+            .italian = "Barra della magia aumentata",
+            .german  = "Erhöhte Magische Kraft",
+        }));
+}

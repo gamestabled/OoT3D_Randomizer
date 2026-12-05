@@ -3,7 +3,7 @@
 #include "debug.hpp"
 #include "fill.hpp"
 #include "hints.hpp"
-#include "item_list.hpp"
+#include "item.hpp"
 #include "item_location.hpp"
 #include "item_pool.hpp"
 #include "location_access.hpp"

@@ -4,6 +4,8 @@
 #include "keys.hpp"
 #include "settings.hpp"
 
+#include "s_item.h"
+
 #include <3ds.h>
 #include <string>
 #include <variant>
@@ -36,11 +38,13 @@ enum ItemClass {
 class Item {
   public:
     Item() = default;
-    Item(ItemType type_, int getItemId_, ItemClass class_, bool* logicVar_, HintKey hintKey_, u16 price_, Text name_);
-    Item(ItemType type_, int getItemId_, ItemClass class_, u8* logicVar_, HintKey hintKey_, u16 price_, Text name_);
-    Item(ItemType type_, int getItemId_, ItemClass class_, bool* logicVar_, HintKey hintKey_, Text name_);
-    Item(ItemType type_, int getItemId_, ItemClass class_, u8* logicVar_, HintKey hintKey_, Text name_);
-    ~Item();
+
+    static void InitTable(void);
+    static void SetHint(ItemKey key, Text hint);
+
+    static Item& Get(ItemKey key) {
+        return table[key];
+    }
 
     void ApplyEffect();
     void UndoEffect();
@@ -59,7 +63,7 @@ class Item {
         return itemClass == ITEMCLASS_JUNK;
     }
 
-    int GetItemID() const {
+    u16 GetGiId() const {
         return getItemId;
     }
 
@@ -84,54 +88,11 @@ class Item {
     }
 
     bool IsBottleItem() const {
-        return getItemId == 0x0F ||                      // Empty Bottle
-               getItemId == 0X14 ||                      // Bottle with Milk
-               (getItemId >= 0x8C && getItemId <= 0x94); // Rest of bottled contents
+        return getItemId == GI_BOTTLE || getItemId == GI_MILK_BOTTLE ||
+               (getItemId >= GI_BOTTLE_RED_POTION && getItemId <= GI_BOTTLE_POE);
     }
 
-    bool IsMajorItem() const {
-        using namespace Settings;
-        if (type == ITEMTYPE_TOKEN) {
-            return Bridge.Is(RAINBOWBRIDGE_TOKENS) || LACSCondition == LACSCONDITION_TOKENS;
-        }
-
-        if (type == ITEMTYPE_DROP || type == ITEMTYPE_EVENT || type == ITEMTYPE_SHOP || type == ITEMTYPE_MAP ||
-            type == ITEMTYPE_COMPASS) {
-            return false;
-        }
-
-        if (type == ITEMTYPE_DUNGEONREWARD && (ShuffleRewards.Is(REWARDSHUFFLE_END_OF_DUNGEON))) {
-            return false;
-        }
-
-        if (name.GetNAEnglish().find("Bombchus") != std::string::npos && !BombchusInLogic) {
-            return false;
-        }
-
-        if (hintKey == HEART_CONTAINER || hintKey == PIECE_OF_HEART || hintKey == TREASURE_GAME_HEART) {
-            return Bridge.Is(RAINBOWBRIDGE_HEARTS) || LACSCondition == LACSCONDITION_HEARTS;
-        }
-
-        if (type == ITEMTYPE_SMALLKEY && (Keysanity.Is(KEYSANITY_VANILLA) || Keysanity.Is(KEYSANITY_OWN_DUNGEON))) {
-            return false;
-        }
-
-        if (type == ITEMTYPE_FORTRESS_SMALLKEY && GerudoKeys.Is(GERUDOKEYS_VANILLA)) {
-            return false;
-        }
-
-        if ((type == ITEMTYPE_BOSSKEY && getItemId != 0x9A) &&
-            (BossKeysanity.Is(BOSSKEYSANITY_VANILLA) || BossKeysanity.Is(BOSSKEYSANITY_OWN_DUNGEON))) {
-            return false;
-        }
-        // Ganons Castle Boss Key
-        if (getItemId == 0x9A &&
-            (GanonsBossKey.Is(GANONSBOSSKEY_VANILLA) || GanonsBossKey.Is(GANONSBOSSKEY_OWN_DUNGEON))) {
-            return false;
-        }
-
-        return IsAdvancement();
-    }
+    bool IsMajorItem() const;
 
     const HintKey GetHintKey() const {
         return hintKey;
@@ -142,7 +103,7 @@ class Item {
     }
 
     bool operator==(const Item& right) const {
-        return type == right.GetItemType() && getItemId == right.GetItemID();
+        return type == right.GetItemType() && getItemId == right.GetGiId();
     }
 
     bool operator!=(const Item& right) const {
@@ -150,12 +111,35 @@ class Item {
     }
 
   private:
+    static std::array<Item, KEY_ENUM_MAX> table;
+
     ItemType type;
-    int getItemId;
+    u16 getItemId; // Shop items store ShopItemEntry index instead of real GetItemId
     ItemClass itemClass;
     std::variant<bool*, u8*> logicVar;
     HintKey hintKey;
     u16 price;
     Text name;
     bool playthrough = false;
+
+    Item(ItemType type_, u16 getItemId_, ItemClass class_, std::variant<bool*, u8*> logicVar_, HintKey hintKey_,
+         u16 price_, Text name_);
+
+    static void InitTable_Base(void);
+    static void InitTable_Progressive(void);
+    static void InitTable_Dungeons(void);
+    static void InitTable_Songs(void);
+    static void InitTable_Shops(void);
+    static void InitTable_EnemySouls(void);
+    static void InitTable_Junk(void);
+    static void InitTable_Misc(void);
+
+    static void Set(ItemKey key, ItemType type, u16 getItemId, ItemClass itemClass, std::variant<bool*, u8*> logicVar,
+                    Text name);
+    static void SetShop(ItemKey key, u16 shopItemEntryId, ItemClass itemClass, std::variant<bool*, u8*> logicVar,
+                        u16 price, Text name);
 };
+
+static inline Item& ItemTable(const ItemKey itemKey) {
+    return Item::Get(itemKey);
+}

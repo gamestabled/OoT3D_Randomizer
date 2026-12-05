@@ -7,7 +7,7 @@ using ItemKey     = u32;
 using LocationKey = u32;
 using AreaKey     = u32;
 
-typedef enum {
+typedef enum Key {
     NONE,
 
     // ITEMS

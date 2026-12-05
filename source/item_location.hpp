@@ -2,7 +2,7 @@
 
 #include "category.hpp"
 #include "hint_list.hpp"
-#include "item_list.hpp"
+#include "item.hpp"
 #include "keys.hpp"
 #include "settings.hpp"
 

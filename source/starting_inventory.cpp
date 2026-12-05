@@ -2,7 +2,7 @@
 
 #include "debug.hpp"
 #include "dungeon.hpp"
-#include "item_list.hpp"
+#include "item.hpp"
 #include "settings.hpp"
 
 #include "s_enemy_souls.h"
