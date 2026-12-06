@@ -373,8 +373,8 @@ static void Enemizer_SpawnObjectsForActor(s16 actorId, s16 params) {
             Object_FindEntryOrSpawn(OBJECT_GAMEPLAY_DUNGEON_KEEP);
             break;
         case ACTOR_LIKE_LIKE: // can spawn shields
-            Object_FindEntryOrSpawn(OBJECT_GI_DEKU_SHIELD);
-            Object_FindEntryOrSpawn(OBJECT_GI_HYLIAN_SHIELD);
+            Object_FindEntryOrSpawn(OBJECT_GI_SHIELD_DEKU);
+            Object_FindEntryOrSpawn(OBJECT_GI_SHIELD_HYLIAN);
             break;
         case ACTOR_ANUBIS_SPAWNER: // actor profile only points to object 1
             Object_FindEntryOrSpawn(OBJECT_ANUBIS);
