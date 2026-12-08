@@ -1,6 +1,7 @@
 #include "hint_list.hpp"
 
 #include "custom_messages.hpp"
+#include "message_utils.hpp"
 
 #include <array>
 

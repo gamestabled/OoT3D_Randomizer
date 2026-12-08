@@ -2,6 +2,7 @@
 #include "custom_messages.hpp"
 
 #include "debug.hpp"
+#include "message_utils.hpp"
 #include "patch.hpp"
 #include "settings.hpp"
 #include "shops.hpp"
@@ -235,7 +236,7 @@ void CreateMessage(u32 textId, u32 unk_04, u32 textBoxType, u32 textBoxPosition,
 void CreateMessageFromTextObject(u32 textId, u32 unk_04, u32 textBoxType, u32 textBoxPosition, const Text& text) {
     CreateMessage(textId, unk_04, textBoxType, textBoxPosition, text.GetNAEnglish(), text.GetNAFrench(),
                   text.GetNASpanish(), text.GetEUREnglish(), text.GetEURFrench(), text.GetEURSpanish(),
-                  text.GetEURItalian(), text.GetEURGerman());
+                  text.GetItalian(), text.GetGerman());
 }
 
 u32 NumMessages() {
@@ -623,8 +624,8 @@ void CreateAlwaysIncludedMessages() {
             /*italian*/ "#STOLTO!#",
             /*german */ "#NARR!#",
         };
-        trapText = AddColorsAndFormat(trapText, { QM_RED }, MANUAL_NEWLINES);
-        trapText.Replace(INSTANT_TEXT_ON(), INSTANT_TEXT_ON() + CENTER_TEXT());
+        trapText.AddColorsAndFormat({ QM_RED }, MANUAL_NEWLINES)
+            .Replace(INSTANT_TEXT_ON(), INSTANT_TEXT_ON() + CENTER_TEXT());
         CreateMessageFromTextObject(0x9001, 0, 2, 3, trapText);
     }
     // Rupoor
@@ -636,7 +637,7 @@ void CreateAlwaysIncludedMessages() {
             /*italian*/ "Hai ottenuto una #Baba Rupia#!&Hai perso delle rupie.",
             /*german */ "Du hast eine #Rubinfalle# gefunden!&Du hast einige Rubine verloren.",
         };
-        CreateMessageFromTextObject(0x9002, 0, 2, 3, AddColorsAndFormat(rupoorMsg, { QM_RED }));
+        CreateMessageFromTextObject(0x9002, 0, 2, 3, rupoorMsg.AddColorsAndFormat({ QM_RED }));
     }
     // Curse Traps
     {
@@ -720,10 +721,10 @@ void CreateAlwaysIncludedMessages() {
         };
         for (u32 i = 0; i < curseDescriptions.size(); i++) {
             Text curseText = baseCurseText + "&" + curseDescriptions[i];
-            curseText      = AddColorsAndFormat(curseText, { QM_RED, QM_RED }, MANUAL_NEWLINES);
-            curseText.Replace(INSTANT_TEXT_ON(), INSTANT_TEXT_ON() + CENTER_TEXT());
-            curseText.Replace(NEWLINE(), NEWLINE() + CENTER_TEXT());
-            curseText.Replace(MESSAGE_END(), CLOSE_AFTER(120) + MESSAGE_END());
+            curseText.AddColorsAndFormat({ QM_RED, QM_RED }, MANUAL_NEWLINES)
+                .Replace(INSTANT_TEXT_ON(), INSTANT_TEXT_ON() + CENTER_TEXT())
+                .Replace(NEWLINE(), NEWLINE() + CENTER_TEXT())
+                .Replace(MESSAGE_END(), CLOSE_AFTER(120) + MESSAGE_END());
             CreateMessageFromTextObject(CURSETRAP_TEXT_BASE_INDEX + i, 0, 2, 3, curseText);
         }
     }
@@ -772,8 +773,8 @@ void CreateAlwaysIncludedMessages() {
             "Rubine#!^Obendrein hast du nun #100 Punkte#&auf dem Nachtschwärmer-Konto gut.^Hast du #XXXX Punkte#, "
             "gesammelt, dann&wartet eine geniale Belohnung! Hehehe...",
         };
-        bigPoeText = AddColorsAndFormat(bigPoeText, { QM_RED, QM_RED, QM_RED, QM_RED }, MANUAL_NEWLINES);
-        bigPoeText.Replace("XXXX", REQUIRED_BIG_POE_POINTS());
+        bigPoeText.AddColorsAndFormat({ QM_RED, QM_RED, QM_RED, QM_RED }, MANUAL_NEWLINES)
+            .Replace("XXXX", REQUIRED_BIG_POE_POINTS());
         CreateMessageFromTextObject(0x70F7, 0, 0, 0, bigPoeText);
     }
     // Poe Collector (when enough has been sold)
@@ -806,7 +807,7 @@ void CreateAlwaysIncludedMessages() {
             "Dies&ist der letzte, den ich dir abnehme.^Ach, du wartest auf das, was ich dir für ein&volles "
             "Punkte-Konto versprochen habe?&Hehehe...^Na, da will ich mal nicht so sein...&Nimm das hier!",
         };
-        poeRewardText = AddColorsAndFormat(poeRewardText, { QM_RED, QM_RED, QM_RED }, MANUAL_NEWLINES);
+        poeRewardText.AddColorsAndFormat({ QM_RED, QM_RED, QM_RED }, MANUAL_NEWLINES);
         CreateMessageFromTextObject(0x70F8, 0, 0, 0, poeRewardText);
     }
     // Poe Collector (custom dialog to say both current and required points).
@@ -828,9 +829,9 @@ void CreateAlwaysIncludedMessages() {
             "Na, mein Junge!&Du hast bis jetzt #XXXX# Punkte auf&dem Nachtschwärmer-Konto gut!^"
             "Hast du #YYYY Punkte#, gesammelt, dann&wartet eine geniale Belohnung! Hehehe...",
         };
-        text = AddColorsAndFormat(text, { QM_PINK, QM_RED }, MANUAL_NEWLINES);
-        text.Replace("XXXX", BIG_POE_POINTS());
-        text.Replace("YYYY", REQUIRED_BIG_POE_POINTS());
+        text.AddColorsAndFormat({ QM_PINK, QM_RED }, MANUAL_NEWLINES)
+            .Replace("XXXX", BIG_POE_POINTS())
+            .Replace("YYYY", REQUIRED_BIG_POE_POINTS());
         CreateMessageFromTextObject(CUSTOM_TEXT_POE_COLLECTOR_TELL_POINTS, 0, 0, 0, text);
     }
     // Get Item text for shuffled Big Poes
@@ -847,8 +848,7 @@ void CreateAlwaysIncludedMessages() {
             // german
             "Du hast einen #Nachtschwärmer# gefunden!&Du hast jetzt #XXXX# Punkte auf deinem Konto!",
         };
-        bigPoeText = AddColorsAndFormat(bigPoeText, { QM_RED, QM_PINK });
-        bigPoeText.Replace("XXXX", BIG_POE_POINTS());
+        bigPoeText.AddColorsAndFormat({ QM_RED, QM_PINK }).Replace("XXXX", BIG_POE_POINTS());
         CreateMessageFromTextObject(0x9080, 0, 2, 3, bigPoeText);
     }
 
@@ -892,21 +892,21 @@ void CreateAlwaysIncludedMessages() {
         name.Replace("Link", PLAYER_NAME()); // for "Dark Link Soul" item
         // Prevent names from being too long and overflowing textbox
         Text priceSeparator = Text{
-            name.NAenglish.length() <= 30 ? ": " : NEWLINE() + "                                        ",
-            name.NAfrench.length() <= 30 ? ": " : NEWLINE() + "                                        ",
-            name.NAspanish.length() <= 30 ? ": " : NEWLINE() + "                                        ",
-            name.EURenglish.length() <= 30 ? ": " : NEWLINE() + "                                        ",
-            name.EURfrench.length() <= 30 ? " : " : NEWLINE() + "                                        ",
-            name.EURspanish.length() <= 30 ? ": " : NEWLINE() + "                                        ",
-            name.EURitalian.length() <= 30 ? " - " : NEWLINE() + "                                        ",
-            name.EURgerman.length() <= 30 ? ": " : NEWLINE() + "                                        ",
+            name.GetNAEnglish().length() <= 30 ? ": " : NEWLINE() + "                                        ",
+            name.GetNAFrench().length() <= 30 ? ": " : NEWLINE() + "                                        ",
+            name.GetNASpanish().length() <= 30 ? ": " : NEWLINE() + "                                        ",
+            name.GetEUREnglish().length() <= 30 ? ": " : NEWLINE() + "                                        ",
+            name.GetEURFrench().length() <= 30 ? " : " : NEWLINE() + "                                        ",
+            name.GetEURSpanish().length() <= 30 ? ": " : NEWLINE() + "                                        ",
+            name.GetItalian().length() <= 30 ? " - " : NEWLINE() + "                                        ",
+            name.GetGerman().length() <= 30 ? ": " : NEWLINE() + "                                        ",
         };
         Text newlinesAfterPrice = Text{
-            name.NAenglish.length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
-            name.NAfrench.length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
-            name.NAspanish.length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
-            name.EURitalian.length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
-            name.EURgerman.length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
+            name.GetNAEnglish().length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
+            name.GetNAFrench().length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
+            name.GetNASpanish().length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
+            name.GetItalian().length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
+            name.GetGerman().length() <= 30 ? NEWLINE() + NEWLINE() : NEWLINE(),
         };
         // Message to display when hovering over the item
         if (NonShopItems[shopitems].Repurchaseable) { // Different checkbox for repurchaseable items
@@ -920,11 +920,11 @@ void CreateAlwaysIncludedMessages() {
                           INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetNASpanish() + priceSeparator.GetNASpanish() +
                               price + " rupias" + NEWLINE() + COLOR(QM_WHITE) + "¡Oferta especial!" + NEWLINE() +
                               "¡Compra todo lo que quieras!" + SHOP_MESSAGE_BOX() + MESSAGE_END(),
-                          INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetEURItalian() + priceSeparator.GetEURItalian() +
-                              price + " rupie" + NEWLINE() + COLOR(QM_WHITE) + "Offerta speciale!" + NEWLINE() +
+                          INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetItalian() + priceSeparator.GetItalian() + price +
+                              " rupie" + NEWLINE() + COLOR(QM_WHITE) + "Offerta speciale!" + NEWLINE() +
                               "Compratene a volontà!" + SHOP_MESSAGE_BOX() + MESSAGE_END(),
-                          INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetEURGerman() + priceSeparator.GetEURGerman() +
-                              price + " Rubine" + NEWLINE() + COLOR(QM_WHITE) + "Sonderangebot!" + NEWLINE() +
+                          INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetGerman() + priceSeparator.GetGerman() + price +
+                              " Rubine" + NEWLINE() + COLOR(QM_WHITE) + "Sonderangebot!" + NEWLINE() +
                               "Kauft so viel ihr wollt!" + SHOP_MESSAGE_BOX() + MESSAGE_END());
         } else { // Normal textbox
             CreateMessage(0x9200 + shopitems * 2, 0, 0, 0,
@@ -938,11 +938,11 @@ void CreateAlwaysIncludedMessages() {
                               price + " rupias" + NEWLINE() + COLOR(QM_WHITE) +
                               "¡Oferta especial! ¡SOLO QUEDA UNA UNIDAD!" + NEWLINE() +
                               "¡Hazte con ella antes de que se agote!" + SHOP_MESSAGE_BOX() + MESSAGE_END(),
-                          INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetEURItalian() + priceSeparator.GetEURItalian() +
-                              price + " rupie" + NEWLINE() + COLOR(QM_WHITE) + "Offerta speciale! ULTIMO PEZZO!" +
-                              NEWLINE() + "Affrettatevi ad aquistarlo!" + SHOP_MESSAGE_BOX() + MESSAGE_END(),
-                          INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetEURGerman() + priceSeparator.GetEURGerman() +
-                              price + " Rubine" + NEWLINE() + COLOR(QM_WHITE) + "Sonderangebot! NUR EINS AUF LAGER!" +
+                          INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetItalian() + priceSeparator.GetItalian() + price +
+                              " rupie" + NEWLINE() + COLOR(QM_WHITE) + "Offerta speciale! ULTIMO PEZZO!" + NEWLINE() +
+                              "Affrettatevi ad aquistarlo!" + SHOP_MESSAGE_BOX() + MESSAGE_END(),
+                          INSTANT_TEXT_ON() + COLOR(QM_RED) + name.GetGerman() + priceSeparator.GetGerman() + price +
+                              " Rubine" + NEWLINE() + COLOR(QM_WHITE) + "Sonderangebot! NUR EINS AUF LAGER!" +
                               NEWLINE() + "Schlagt zu solange ihr noch könnt!" + SHOP_MESSAGE_BOX() + MESSAGE_END());
         }
         // Message to display when going to buy the item
@@ -957,12 +957,12 @@ void CreateAlwaysIncludedMessages() {
             INSTANT_TEXT_ON() + name.GetNASpanish() + priceSeparator.GetNASpanish() + price + " rupias" +
                 INSTANT_TEXT_OFF() + newlinesAfterPrice.GetNASpanish() + TWO_WAY_CHOICE() + COLOR(QM_GREEN) +
                 "Comprar" + NEWLINE() + "No comprar" + COLOR(QM_WHITE) + INSTANT_TEXT_OFF() + MESSAGE_END(),
-            INSTANT_TEXT_ON() + name.GetEURItalian() + priceSeparator.GetEURItalian() + price + " rupie" +
-                INSTANT_TEXT_OFF() + newlinesAfterPrice.GetEURItalian() + TWO_WAY_CHOICE() + COLOR(QM_GREEN) +
-                "Compra" + NEWLINE() + "Non comprare" + COLOR(QM_WHITE) + INSTANT_TEXT_OFF() + MESSAGE_END(),
-            INSTANT_TEXT_ON() + name.GetEURGerman() + priceSeparator.GetEURGerman() + price + " Rubine" +
-                INSTANT_TEXT_OFF() + newlinesAfterPrice.GetEURGerman() + TWO_WAY_CHOICE() + COLOR(QM_GREEN) +
-                "Kaufen!" + NEWLINE() + "Nicht kaufen!" + COLOR(QM_WHITE) + INSTANT_TEXT_OFF() + MESSAGE_END());
+            INSTANT_TEXT_ON() + name.GetItalian() + priceSeparator.GetItalian() + price + " rupie" +
+                INSTANT_TEXT_OFF() + newlinesAfterPrice.GetItalian() + TWO_WAY_CHOICE() + COLOR(QM_GREEN) + "Compra" +
+                NEWLINE() + "Non comprare" + COLOR(QM_WHITE) + INSTANT_TEXT_OFF() + MESSAGE_END(),
+            INSTANT_TEXT_ON() + name.GetGerman() + priceSeparator.GetGerman() + price + " Rubine" + INSTANT_TEXT_OFF() +
+                newlinesAfterPrice.GetGerman() + TWO_WAY_CHOICE() + COLOR(QM_GREEN) + "Kaufen!" + NEWLINE() +
+                "Nicht kaufen!" + COLOR(QM_WHITE) + INSTANT_TEXT_OFF() + MESSAGE_END());
     }
     // easter egg
     CreateMessage(0x96F, 0, 2, 2,
@@ -1104,22 +1104,21 @@ void CreateAlwaysIncludedMessages() {
                                 "#!^Tú te quedas con las ganas...", "#...", "#!^Aber warum Prinzessin Ruto?" };
 
         rutoDialog.Replace("$", ""); // Plural marker
-        CreateMessageFromTextObject(0x4050, 0, 2, 3, AddColorsAndFormat(rutoDialog, { itemColor }));
+        CreateMessageFromTextObject(0x4050, 0, 2, 3, rutoDialog.AddColorsAndFormat({ itemColor }));
     }
 
     for (ItemKey soulKey = SOUL_ITEM_POE; soulKey <= SOUL_ITEM_GANON; soulKey++) {
         Text soulText = Text{ "You got #", "Vous obtenez #", "¡Has obtenido #", "Hai ottenuto #", "Du hast #" } +
                         hintTable[soulKey].GetClear() + "#!";
 
-        CreateMessageFromTextObject(0x9450 + soulKey - SOUL_ITEM_POE, 0, 2, 3,
-                                    AddColorsAndFormat(soulText, { QM_RED }));
+        CreateMessageFromTextObject(0x9450 + soulKey - SOUL_ITEM_POE, 0, 2, 3, soulText.AddColorsAndFormat({ QM_RED }));
     }
 
     for (ItemKey key = OCA_BUTTON_ITEM_L; key <= OCA_BUTTON_ITEM_A; key++) {
         Text text = Text{ "You got #", "Vous obtenez #", "¡Has obtenido #", "Hai ottenuto #", "Du hast #" } +
                     hintTable[key].GetClear() + "#!";
 
-        CreateMessageFromTextObject(0x93F0 + key - OCA_BUTTON_ITEM_L, 0, 2, 3, AddColorsAndFormat(text, { QM_RED }));
+        CreateMessageFromTextObject(0x93F0 + key - OCA_BUTTON_ITEM_L, 0, 2, 3, text.AddColorsAndFormat({ QM_RED }));
     }
 
     // Triforce Piece
@@ -1131,7 +1130,7 @@ void CreateAlwaysIncludedMessages() {
             /*italian*/ "Hai trovato un frammento della #Triforza#!&Ne hai #" + TRIFORCE_PIECE_COUNT() + "#!",
             /*german */ "Du hast ein Teil des #Triforce# gefunden!&Du hast jetzt #" + TRIFORCE_PIECE_COUNT() + "#!"
         };
-        CreateMessageFromTextObject(0x9003, 0, 2, 3, AddColorsAndFormat(triforceMsg, { QM_RED, QM_RED }));
+        CreateMessageFromTextObject(0x9003, 0, 2, 3, triforceMsg.AddColorsAndFormat({ QM_RED, QM_RED }));
     }
 
     if (Settings::FishingHints) {
@@ -1141,7 +1140,7 @@ void CreateAlwaysIncludedMessages() {
                   /*spanish*/ "Puedes tener esto si pescas un pez para ponerlo en el acuario.",
                   /*italian*/ "Puoi avere questo se catturi un pesce da mettere nell'acquario.",
                   /*german */ "Das kannst du haben, wenn du einen Fisch für das Aquarium fängst." };
-        CreateMessageFromTextObject(0x40AE, 0, 2, 3, AddColorsAndFormat(aquariumText, {}));
+        CreateMessageFromTextObject(0x40AE, 0, 2, 3, aquariumText.AddColorsAndFormat({}));
     }
 
     // Deku Shield and Hylian Shield inventory descriptions. Add counter to vanilla text.
@@ -1158,11 +1157,10 @@ void CreateAlwaysIncludedMessages() {
             // german
             "#Deku-Schild (x11)#&--Ein Holzschild, in der Größe passend für&--Kinder. Er ist leicht, und entflammbar..."
         };
-        dekuShieldText = AddColorsAndFormat(dekuShieldText, { QM_LBLUE });
-        dekuShieldText.Replace("11", DEKU_SHIELD_COUNT());
-        dekuShieldText.Replace("--", HORIZONTAL_SPACE(0x10));
-        dekuShieldText.Replace(MESSAGE_END(), SHOP_MESSAGE_BOX());
-        dekuShieldText += MESSAGE_END();
+        dekuShieldText.AddColorsAndFormat({ QM_LBLUE })
+            .Replace("11", DEKU_SHIELD_COUNT())
+            .Replace("--", HORIZONTAL_SPACE(0x10))
+            .Replace(MESSAGE_END(), SHOP_MESSAGE_BOX()) += MESSAGE_END();
         CreateMessageFromTextObject(0x73E, 0, 2, 3, dekuShieldText);
 
         Text hylianShieldText =
@@ -1182,11 +1180,10 @@ void CreateAlwaysIncludedMessages() {
                   "#Hylia-Schild (x11)#&--Ein großer Schild wie ihn die Hylia-Ritter&--tragen. Er ist leicht, robust "
                   "und feuerfest."
             };
-        hylianShieldText = AddColorsAndFormat(hylianShieldText, { QM_LBLUE });
-        hylianShieldText.Replace("11", HYLIAN_SHIELD_COUNT());
-        hylianShieldText.Replace("--", HORIZONTAL_SPACE(0x10));
-        hylianShieldText.Replace(MESSAGE_END(), SHOP_MESSAGE_BOX());
-        hylianShieldText += MESSAGE_END();
+        hylianShieldText.AddColorsAndFormat({ QM_LBLUE })
+            .Replace("11", HYLIAN_SHIELD_COUNT())
+            .Replace("--", HORIZONTAL_SPACE(0x10))
+            .Replace(MESSAGE_END(), SHOP_MESSAGE_BOX()) += MESSAGE_END();
         CreateMessageFromTextObject(0x73F, 0, 2, 3, hylianShieldText);
     }
 
@@ -1219,10 +1216,10 @@ void CreateAlwaysIncludedMessages() {
             "Du hast #100.0p# aller Items entdeckt, die in Hyrule verteilt wurden.^"
             "Du hast deinen Spielstand #999# mal gespeichert.",
         };
-        happyMsg = AddColorsAndFormat(happyMsg, { QM_RED, QM_RED, QM_RED });
-        happyMsg.Replace("hh:mm:ss", FINAL_TIME());
-        happyMsg.Replace("100.0p", CHECK_PERCENTAGE());
-        happyMsg.Replace("999", SAVE_COUNT());
+        happyMsg.AddColorsAndFormat({ QM_RED, QM_RED, QM_RED })
+            .Replace("hh:mm:ss", FINAL_TIME())
+            .Replace("100.0p", CHECK_PERCENTAGE())
+            .Replace("999", SAVE_COUNT());
         CreateMessageFromTextObject(0x706F, 0, 2, 3, happyMsg);
 
         Text sadMsg = Text{
@@ -1242,10 +1239,10 @@ void CreateAlwaysIncludedMessages() {
             "Außerdem hast du #111# mal Schaden genommen, zusammen #2222# Herzen an Schaden "
             "und du wurdest #333# mal besiegt.",
         };
-        sadMsg = AddColorsAndFormat(sadMsg, { QM_RED, QM_RED, QM_RED });
-        sadMsg.Replace("111", HIT_COUNT());
-        sadMsg.Replace("2222", DAMAGE_RECEIVED());
-        sadMsg.Replace("333", DEATH_COUNT());
+        sadMsg.AddColorsAndFormat({ QM_RED, QM_RED, QM_RED })
+            .Replace("111", HIT_COUNT())
+            .Replace("2222", DAMAGE_RECEIVED())
+            .Replace("333", DEATH_COUNT());
         CreateMessageFromTextObject(0x7091, 0, 2, 3, sadMsg);
 
         Text linkMsg = Text{
@@ -1255,8 +1252,7 @@ void CreateAlwaysIncludedMessages() {
             /*italian*/ "...oh, e sei andato a sbattere #111# volte.",
             /*german */ "...oh, und du bist #111# mal gegen eine Wand gerollt.",
         };
-        linkMsg = AddColorsAndFormat(linkMsg, { QM_RED });
-        linkMsg.Replace("111", BONK_COUNT());
+        linkMsg.AddColorsAndFormat({ QM_RED }).Replace("111", BONK_COUNT());
         CreateMessageFromTextObject(0x7092, 0, 2, 3, linkMsg);
     }
 }
@@ -1286,214 +1282,6 @@ std::vector<Text> CreateBaseCompassTexts() {
     return compassTexts;
 }
 
-// Width of all used characters in pixels when displayed in-game. Each number
-// is actually the pixel width of each character plus one since the game puts
-// one pixel of space between each character in a textbox.
-// Used to nicely format messages
-static std::map<std::string, int> pixelWidthTable = {
-    { " ", 4 },  { "!", 3 },  { "\"", 5 },     { "#", 9 },  { "$", 9 },  { "%", 11 }, { "&", 9 },  { "\'", 4 },
-    { "(", 5 },  { ")", 5 },  { "*", 6 },      { "+", 8 },  { ",", 4 },  { "-", 6 },  { ".", 3 },  { "/", 6 },
-    { "0", 8 },  { "1", 4 },  { "2", 8 },      { "3", 8 },  { "4", 8 },  { "5", 8 },  { "6", 8 },  { "7", 8 },
-    { "8", 8 },  { "9", 8 },  { ":", 3 },      { ";", 3 },  { "<", 8 },  { "=", 9 },  { ">", 8 },  { "?", 7 },
-    { "@", 11 }, { "A", 11 }, { "B", 9 },      { "C", 10 }, { "D", 9 },  { "E", 8 },  { "F", 8 },  { "G", 10 },
-    { "H", 9 },  { "I", 3 },  { "J", 8 },      { "K", 9 },  { "L", 7 },  { "M", 11 }, { "N", 9 },  { "O", 11 },
-    { "P", 9 },  { "Q", 11 }, { "R", 9 },      { "S", 9 },  { "T", 9 },  { "U", 9 },  { "V", 10 }, { "W", 12 },
-    { "X", 9 },  { "Y", 10 }, { "Z", 9 },      { "[", 5 },  { "\\", 6 }, { "]", 5 },  { "^", 7 },  { "_", 8 },
-    { "`", 4 },  { "a", 8 },  { "b", 8 },      { "c", 8 },  { "d", 8 },  { "e", 8 },  { "f", 5 },  { "g", 8 },
-    { "h", 7 },  { "i", 3 },  { "j", 4 },      { "k", 7 },  { "l", 3 },  { "m", 10 }, { "n", 7 },  { "o", 9 },
-    { "p", 8 },  { "q", 8 },  { "r", 5 },      { "s", 7 },  { "t", 5 },  { "u", 7 },  { "v", 8 },  { "w", 9 },
-    { "x", 8 },  { "y", 8 },  { "z", 8 },      { "{", 5 },  { "¦", 3 },  { "}", 5 },  { "¡", 5 },  { "¢", 7 },
-    { "£", 8 },  { "¤", 7 },  { "¥", 8 },      { "|", 3 },  { "§", 12 }, { "¨", 12 }, { "©", 10 }, { "ª", 5 },
-    { "«", 8 },  { "¬", 7 },  { "\u00AD", 6 }, { "®", 10 }, { "¯", 5 },  { "°", 12 }, { "±", 12 }, { "²", 5 },
-    { "³", 5 },  { "µ", 6 },  { "¶", 8 },      { "·", 4 },  { "¹", 4 },  { "º", 5 },  { "»", 9 },  { "¼", 9 },
-    { "½", 9 },  { "¾", 10 }, { "¿", 7 },      { "À", 11 }, { "Á", 11 }, { "Â", 11 }, { "Ã", 11 }, { "Ä", 11 },
-    { "Å", 11 }, { "Æ", 12 }, { "Ç", 10 },     { "È", 8 },  { "É", 8 },  { "Ê", 8 },  { "Ë", 8 },  { "Ì", 5 },
-    { "Í", 5 },  { "Î", 5 },  { "Ï", 5 },      { "Ð", 10 }, { "Ñ", 9 },  { "Ò", 11 }, { "Ó", 11 }, { "Ô", 11 },
-    { "Õ", 11 }, { "Ö", 11 }, { "×", 9 },      { "Ø", 11 }, { "Ù", 9 },  { "Ú", 9 },  { "Û", 9 },  { "Ü", 9 },
-    { "Ý", 10 }, { "Þ", 8 },  { "ß", 8 },      { "à", 8 },  { "á", 8 },  { "â", 8 },  { "ã", 8 },  { "ä", 8 },
-    { "å", 8 },  { "æ", 11 }, { "ç", 8 },      { "è", 8 },  { "é", 8 },  { "ê", 8 },  { "ë", 8 },  { "ì", 5 },
-    { "í", 5 },  { "î", 5 },  { "ï", 5 },      { "ð", 9 },  { "ñ", 7 },  { "ò", 9 },  { "ó", 9 },  { "ô", 9 },
-    { "õ", 9 },  { "ö", 9 },  { "÷", 11 },     { "ø", 9 },  { "ù", 7 },  { "ú", 7 },  { "û", 7 },  { "ü", 7 },
-    { "ý", 8 },  { "þ", 8 },  { "ÿ", 8 },      { "Œ", 11 }, { "œ", 11 }, { "„", 5 },  { "”", 5 },  { "€", 10 },
-    { "Ÿ", 10 },
-};
-
-// Takes a string and the position of the last calculated newline.
-// Calculates the maximum number of characters that could satisfy
-// next line in the string from the last calculated newline.
-static size_t NextLineLength(std::string* textStr, size_t lastNewline) {
-    size_t maxLinePixelWidth = 287;
-    size_t lastCaret         = textStr->rfind('^', lastNewline);
-    size_t lastItemIcon      = textStr->rfind("\x7F\x0F", lastNewline);
-
-    // For text boxes with an item icon, decrease max line pixel width to leave space for the icon
-    if (lastItemIcon != std::string::npos && (lastCaret == std::string::npos || lastItemIcon > lastCaret)) {
-        maxLinePixelWidth = 252;
-    }
-
-    size_t totalPixelWidth = 0;
-    size_t currentPos      = lastNewline;
-
-    // Looping through the string from the lastNewline until the total
-    // width of counted characters exceeds the maximum pixels in a line
-    size_t nextPosJump = 0;
-    while (totalPixelWidth < maxLinePixelWidth && currentPos < textStr->length()) {
-        // Skip over control codes
-        if (textStr->at(currentPos) == '\x7F') {
-            if (IsAnyOf(textStr->at(currentPos + 1), '\x02', '\x06', '\x08', '\x0A', '\x0F', '\x10', '\x1D')) {
-                nextPosJump = 3;
-            } else if (textStr->at(currentPos + 1) == '\x03') {
-                nextPosJump = 4;
-            } else if (textStr->at(currentPos + 1) == '\x1A') {
-                nextPosJump = 6;
-            } else if (textStr->at(currentPos + 1) == '\x0E') {
-                nextPosJump = 7;
-            } else if (textStr->at(currentPos + 1) == '\x0B') {
-                nextPosJump = 2;
-                // Assume worst case for player name 12 * 8 (widest character * longest name length)
-                totalPixelWidth += 96;
-            } else {
-                nextPosJump = 2;
-            }
-        } else {
-            // Some characters are only one byte while others are two bytes
-            // So check both possibilities when checking for a character
-            if (pixelWidthTable.count(textStr->substr(currentPos, 1))) {
-                totalPixelWidth += pixelWidthTable[textStr->substr(currentPos, 1)];
-                nextPosJump = 1;
-            } else if (pixelWidthTable.count(textStr->substr(currentPos, 2))) {
-                totalPixelWidth += pixelWidthTable[textStr->substr(currentPos, 2)];
-                nextPosJump = 2;
-            } else {
-                CitraPrint("Table does not contain " + textStr->substr(currentPos, 1) + "/" +
-                           textStr->substr(currentPos, 2));
-                CitraPrint("Full string: " + *textStr);
-                nextPosJump = 1;
-            }
-        }
-
-        currentPos += nextPosJump;
-    }
-
-    // return the total number of characters we looped through
-    if (totalPixelWidth > maxLinePixelWidth && textStr->at(currentPos - nextPosJump) != ' ') {
-        return currentPos - lastNewline - nextPosJump;
-    } else {
-        return currentPos - lastNewline;
-    }
-}
-
-Text AddColorsAndFormat(Text text, const std::vector<u8>& colors /*= {}*/, bool manualNewLines /*= false*/) {
-
-    // for each language
-    for (std::string* textStr : { &text.NAenglish, &text.NAfrench, &text.NAspanish, &text.EURenglish, &text.EURfrench,
-                                  &text.EURspanish, &text.EURitalian, &text.EURgerman }) {
-
-        // insert playername
-        size_t atSymbol = textStr->find('@');
-        while (atSymbol != std::string::npos) {
-            textStr->replace(atSymbol, 1, PLAYER_NAME());
-            atSymbol = textStr->find('@');
-        }
-
-        // add colors
-        for (auto color : colors) {
-            size_t firstHashtag = textStr->find('#');
-            if (firstHashtag != std::string::npos) {
-                textStr->replace(firstHashtag, 1, COLOR(color));
-                size_t secondHashtag = textStr->find('#');
-                if (secondHashtag == std::string::npos) {
-                    CitraPrint("ERROR: Couldn't find second '#' in " + (*textStr));
-                } else {
-                    textStr->replace(secondHashtag, 1, COLOR(QM_WHITE));
-                }
-            }
-        }
-
-        // add SFX
-        size_t brace = textStr->find('{');
-        while (brace != std::string::npos) {
-            std::string sfxString = textStr->substr(brace + 1, brace + 3);
-            u16 sfxNumber         = stoi(sfxString, nullptr, 16);
-            textStr->replace(brace, 5, PLAY_SFX(sfxNumber));
-            brace = textStr->find('{');
-        }
-
-        if (!manualNewLines) {
-            // insert newlines either automatically or when encountering a '&'
-            size_t lastNewline = 0;
-            size_t lineLength  = NextLineLength(textStr, lastNewline);
-            while (lastNewline + lineLength < textStr->length()) {
-                size_t carrot     = textStr->find('^', lastNewline);
-                size_t ampersand  = textStr->find('&', lastNewline);
-                size_t lastSpace  = textStr->rfind(' ', lastNewline + lineLength);
-                size_t lastPeriod = textStr->rfind('.', lastNewline + lineLength);
-                // replace '&' first if it's within the newline range
-                if (ampersand < lastNewline + lineLength) {
-                    textStr->replace(ampersand, 1, NEWLINE());
-                    lastNewline = ampersand + NEWLINE().length();
-                    // or move the lastNewline cursor to the next line if a '^' is encountered
-                } else if (carrot < lastNewline + lineLength) {
-                    lastNewline = carrot + 1;
-                } else if (lastSpace != std::string::npos) {
-                    textStr->replace(lastSpace, 1, NEWLINE());
-                    lastNewline = lastSpace + NEWLINE().length();
-                } else if (lastPeriod != std::string::npos) {
-                    // some lines need to be split but don't have spaces, look for periods instead
-                    textStr->replace(lastPeriod, 1, "." + NEWLINE());
-                    lastNewline = lastPeriod + NEWLINE().length() + 1;
-                } else {
-                    // should never get here
-                    CitraPrint("ERROR: Line too long in " + (*textStr));
-                    textStr->insert(lastNewline + lineLength, NEWLINE());
-                    lastNewline = lastNewline + lineLength + NEWLINE().length() + 1;
-                }
-                lineLength = NextLineLength(textStr, lastNewline);
-            }
-        }
-
-        // insert newlines (if there are any remaining '&' characters)
-        size_t ampersand = textStr->find('&');
-        while (ampersand != std::string::npos) {
-            textStr->replace(ampersand, 1, NEWLINE());
-            ampersand = textStr->find('&');
-        }
-
-        // insert box break
-        size_t carrotSymbol = textStr->find('^');
-        while (carrotSymbol != std::string::npos) {
-            textStr->replace(carrotSymbol, 1, INSTANT_TEXT_OFF() + WAIT_FOR_INPUT() + INSTANT_TEXT_ON());
-            carrotSymbol = textStr->find('^');
-        }
-
-        // If there's a two-way choice and only 1 newline before it in the same text box, add another one
-        size_t choice = textStr->find(TWO_WAY_CHOICE());
-        if (choice != std::string::npos) {
-            size_t newLinesCount = 0;
-            size_t lastBoxBreak  = textStr->rfind(WAIT_FOR_INPUT(), choice);
-            size_t lastNewline   = choice;
-
-            if (lastBoxBreak == std::string::npos) {
-                lastBoxBreak = 0;
-            }
-
-            while ((lastNewline != std::string::npos)) {
-                lastNewline = textStr->rfind(NEWLINE(), lastNewline - 1);
-                if (lastNewline != std::string::npos && lastNewline > lastBoxBreak) {
-                    newLinesCount++;
-                } else {
-                    break;
-                }
-            }
-
-            if (newLinesCount <= 1) {
-                textStr->replace(choice, TWO_WAY_CHOICE().length(), NEWLINE() + TWO_WAY_CHOICE());
-            }
-        }
-    }
-    return Text{ "" } + UNSKIPPABLE() + INSTANT_TEXT_ON() + text + INSTANT_TEXT_OFF() + MESSAGE_END();
-}
-
 void ClearMessages() {
     messageEntries.clear();
     arrangedMessageEntries.clear();
@@ -1501,117 +1289,4 @@ void ClearMessages() {
     arrangedMessageData = "";
 }
 
-std::string MESSAGE_END() {
-    return "\x7F\x00"s;
-}
-std::string WAIT_FOR_INPUT() {
-    return "\x7F\x01"s;
-}
-std::string HORIZONTAL_SPACE(u8 x) {
-    return "\x7F\x02"s + char(x);
-}
-std::string GO_TO(u16 x) {
-    return "\x7F\x03"s + char(x >> 8) + char(x & 0x00FF);
-}
-std::string INSTANT_TEXT_ON() {
-    return "\x7F\x04"s;
-}
-std::string INSTANT_TEXT_OFF() {
-    return "\x7F\x05"s;
-}
-std::string SHOP_MESSAGE_BOX() {
-    return "\x7F\x06\x00"s;
-}
-std::string EVENT_TRIGGER() {
-    return "\x7F\x07"s;
-}
-std::string DELAY_FRAMES(u8 x) {
-    return "\x7F\x08"s + char(x);
-}
-std::string CLOSE_AFTER(u8 x) {
-    return "\x7F\x0A"s + char(x);
-}
-std::string PLAYER_NAME() {
-    return "\x7F\x0B"s;
-}
-std::string PLAY_OCARINA() {
-    return "\x7F\x0C"s;
-}
-std::string PLAY_SFX(u16 x) {
-    return "\x7F\x0E\x00\x01\x00"s + char(x >> 8) + char(x & 0x00FF);
-}
-std::string ITEM_OBTAINED(u8 x) {
-    return "\x7F\x0F"s + char(x);
-}
-std::string SET_SPEED(u8 x) {
-    return "\x7F\x10"s + char(x);
-}
-std::string SKULLTULAS_DESTROYED() {
-    return "\x7F\x15"s;
-}
-std::string CURRENT_TIME() {
-    return "\x7F\x17"s;
-}
-std::string BIG_POE_POINTS() {
-    return "\x7F\x18\x01"s;
-}
-std::string UNSKIPPABLE() {
-    return "\x7F\x19"s;
-}
-std::string TWO_WAY_CHOICE() {
-    return "\x7F\x1A\xFF\xFF\xFF\xFF"s;
-}
-std::string NEWLINE() {
-    return "\x7F\x1C"s;
-}
-std::string COLOR(u8 x) {
-    return "\x7F\x1D"s + char(x);
-}
-std::string CENTER_TEXT() {
-    return "\x7F\x1E"s;
-}
-std::string IF_NOT_MQ() {
-    return "\x7F\x29"s;
-}
-std::string MQ_ELSE() {
-    return "\x7F\x2A"s;
-}
-std::string MQ_END() {
-    return "\x7F\x2B"s;
-}
-
-// Custom control codes
-std::string TRIFORCE_PIECE_COUNT() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_TRIFORCE_PIECE_COUNT) };
-}
-std::string DEKU_SHIELD_COUNT() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_DEKU_SHIELD_COUNT) };
-}
-std::string HYLIAN_SHIELD_COUNT() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_HYLIAN_SHIELD_COUNT) };
-}
-std::string FINAL_TIME() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_FINAL_TIME) };
-}
-std::string CHECK_PERCENTAGE() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_CHECK_PERCENTAGE) };
-}
-std::string SAVE_COUNT() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_SAVE_COUNT) };
-}
-std::string DEATH_COUNT() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_DEATH_COUNT) };
-}
-std::string HIT_COUNT() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_HIT_COUNT) };
-}
-std::string DAMAGE_RECEIVED() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_DAMAGE_RECEIVED) };
-}
-std::string BONK_COUNT() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_BONK_COUNT) };
-}
-std::string REQUIRED_BIG_POE_POINTS() {
-    return { '\x7F', static_cast<char>(TEXT_CTRL_REQUIRED_BIG_POE_POINTS) };
-}
 } // namespace CustomMessages
