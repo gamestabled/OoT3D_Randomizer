@@ -8,6 +8,7 @@
 #include "item_location.hpp"
 #include "item_pool.hpp"
 #include "logic.hpp"
+#include "message_utils.hpp"
 #include "random.hpp"
 #include "settings.hpp"
 #include "spoiler_log.hpp"
@@ -168,7 +169,7 @@ static std::vector<LocationKey> GetAccessibleGossipStones(const LocationKey hint
     return accessibleGossipStones;
 }
 
-static void AddHint(Text hint, const LocationKey gossipStone, const std::vector<u8>& colors = {}) {
+static void AddHint(const Text hint, const LocationKey gossipStone, const std::vector<u8>& colors = {}) {
     // save hints as dummy items for writing to the spoiler log
     NewItem(gossipStone, Item{ ITEMTYPE_EVENT, GI_RUPEE_BLUE_LOSE, ITEMCLASS_NONE, &noVariable, NONE, hint });
     Location(gossipStone)->SetPlacedItem(gossipStone);
@@ -176,8 +177,8 @@ static void AddHint(Text hint, const LocationKey gossipStone, const std::vector<
     // create the in game message
     u32 messageId      = 0x400 + Location(gossipStone)->GetFlag();
     u32 sariaMessageId = 0xA00 + Location(gossipStone)->GetFlag();
-    CreateMessageFromTextObject(messageId, 0, 2, 3, AddColorsAndFormat(hint, colors));
-    CreateMessageFromTextObject(sariaMessageId, 0, 2, 3, AddColorsAndFormat(hint + EVENT_TRIGGER(), colors));
+    CreateMessageFromTextObject(messageId, 0, 2, 3, Text{ hint }.AddColorsAndFormat(colors));
+    CreateMessageFromTextObject(sariaMessageId, 0, 2, 3, (hint + EVENT_TRIGGER()).AddColorsAndFormat(colors));
 }
 
 static void CreateLocationHint(const std::vector<LocationKey>& possibleHintLocations) {
@@ -212,9 +213,9 @@ static void CreateLocationHint(const std::vector<LocationKey>& possibleHintLocat
     Text prefix           = Hint(PREFIX).GetText();
 
     Text finalHint = prefix + locationHintText + " #" + itemHintText + "#.";
-    finalHint.SetFormPerLanguage();
+    finalHint.SetForm();
     PlacementLog_Msg("\tMessage: ");
-    PlacementLog_Msg(finalHint.NAenglish);
+    PlacementLog_Msg(finalHint.GetNAEnglish());
     PlacementLog_Msg("\n\n");
 
     AddHint(finalHint, gossipStone, { QM_GREEN, QM_RED });
@@ -251,9 +252,9 @@ static void CreateAreaLocationHint(LocationKey hintedLocation) {
         Text locHintText = Location(hintedLocation)->GetHint().GetText();
         finalHint        = prefix + locHintText + " #" + itemHintText + "#.";
     }
-    finalHint.SetFormPerLanguage();
+    finalHint.SetForm();
     PlacementLog_Msg("\tMessage: ");
-    PlacementLog_Msg(finalHint.NAenglish);
+    PlacementLog_Msg(finalHint.GetNAEnglish());
     PlacementLog_Msg("\n\n");
 
     AddHint(finalHint, gossipStone, { QM_RED, QM_GREEN });
@@ -306,7 +307,7 @@ static void CreateWothHint(u8* remainingDungeonWothHints) {
     Text locationText  = GetHintRegion(Location(hintedLocation)->GetParentRegionKey())->GetHint().GetText();
     Text finalWothHint = Hint(PREFIX).GetText() + "#" + locationText + "#" + Hint(WAY_OF_THE_HERO).GetText();
     PlacementLog_Msg("\tMessage: ");
-    PlacementLog_Msg(finalWothHint.NAenglish);
+    PlacementLog_Msg(finalWothHint.GetNAEnglish());
     PlacementLog_Msg("\n\n");
     AddHint(finalWothHint, gossipStone, { QM_LBLUE });
 }
@@ -350,7 +351,7 @@ static void CreateBarrenHint(u8* remainingDungeonBarrenHints, std::vector<Locati
     Text finalBarrenHint =
         Hint(PREFIX).GetText() + Hint(PLUNDERING).GetText() + "#" + locationText + "#" + Hint(FOOLISH).GetText();
     PlacementLog_Msg("\tMessage: ");
-    PlacementLog_Msg(finalBarrenHint.NAenglish);
+    PlacementLog_Msg(finalBarrenHint.GetNAEnglish());
     PlacementLog_Msg("\n\n");
     AddHint(finalBarrenHint, gossipStone, { QM_PINK });
 
@@ -398,17 +399,17 @@ static void CreateRandomLocationHint(const bool goodItem = false) {
     if (Location(hintedLocation)->IsDungeon()) {
         Text finalHint =
             Hint(PREFIX).GetText() + "#" + locationText + "# " + Hint(HOARDS).GetText() + " #" + itemText + "#.";
-        finalHint.SetFormPerLanguage();
+        finalHint.SetForm();
         PlacementLog_Msg("\tMessage: ");
-        PlacementLog_Msg(finalHint.NAenglish);
+        PlacementLog_Msg(finalHint.GetNAEnglish());
         PlacementLog_Msg("\n\n");
         AddHint(finalHint, gossipStone, { QM_GREEN, QM_RED });
     } else {
         Text finalHint = Hint(PREFIX).GetText() + "#" + itemText + "# " + Hint(CAN_BE_FOUND_AT).GetText() + " #" +
                          locationText + "#.";
-        finalHint.SetFormPerLanguage();
+        finalHint.SetForm();
         PlacementLog_Msg("\tMessage: ");
-        PlacementLog_Msg(finalHint.NAenglish);
+        PlacementLog_Msg(finalHint.GetNAEnglish());
         PlacementLog_Msg("\n\n");
         AddHint(finalHint, gossipStone, { QM_RED, QM_GREEN });
     }
@@ -431,7 +432,7 @@ static void CreateJunkHint() {
     Text hint               = junkHint.GetText();
 
     PlacementLog_Msg("\tMessage: ");
-    PlacementLog_Msg(hint.NAenglish);
+    PlacementLog_Msg(hint.GetNAEnglish());
     PlacementLog_Msg("\n\n");
 
     bool tingle = hint.GetNAEnglish().find("Tingle") != std::string::npos;
@@ -534,7 +535,7 @@ static void CreateGanonText() {
 
     // funny ganon line
     auto ganonText = RandomElement(GetHintCategory(HintCategory::GanonLine)).GetText();
-    CreateMessageFromTextObject(0x70CB, 0, 2, 3, AddColorsAndFormat(ganonText));
+    CreateMessageFromTextObject(0x70CB, 0, 2, 3, ganonText.AddColorsAndFormat());
 
     // Get the location of the light arrows
     auto lightArrowLocation = FilterFromPool(
@@ -565,17 +566,17 @@ static void CreateGanonText() {
         text = text + "!";
     }
 
-    CreateMessageFromTextObject(0x70CC, 0, 2, 3, AddColorsAndFormat(text));
+    CreateMessageFromTextObject(0x70CC, 0, 2, 3, text.AddColorsAndFormat());
 
     // Sheik
     {
         Text sheikText;
 
         sheikText = Hint(SHEIK_LINE01).GetText();
-        CreateMessageFromTextObject(0x9150, 0, 0, 0, AddColorsAndFormat(sheikText, { QM_RED }));
+        CreateMessageFromTextObject(0x9150, 0, 0, 0, sheikText.AddColorsAndFormat({ QM_RED }));
 
         sheikText = Hint(SHEIK_LINE02).GetText();
-        CreateMessageFromTextObject(0x9151, 0, 0, 0, AddColorsAndFormat(sheikText));
+        CreateMessageFromTextObject(0x9151, 0, 0, 0, sheikText.AddColorsAndFormat());
 
         if (lightArrowLocation.empty()) {
             sheikText = Hint(SHEIK_LIGHT_ARROW_LOCATION_HINT).GetText() + "#" + Hint(YOUR_POCKET).GetText() + "#";
@@ -583,7 +584,7 @@ static void CreateGanonText() {
             sheikText = Hint(SHEIK_LIGHT_ARROW_LOCATION_HINT).GetText() + "#" +
                         GetHintRegion(Location(lightArrowLocation[0])->GetParentRegionKey())->GetHint().GetText() + "#";
         }
-        sheikText.EURgerman += " versteckt hat";
+        sheikText.SetGerman(sheikText.GetGerman() + " versteckt hat");
         sheikText += ".";
         if (ShuffleMasterSword) {
             // Add second text box
@@ -595,14 +596,14 @@ static void CreateGanonText() {
                     Hint(SHEIK_MASTER_SWORD_LOCATION_HINT).GetText() + "#" +
                     GetHintRegion(Location(masterSwordLocation[0])->GetParentRegionKey())->GetHint().GetText() + "#";
             }
-            sheikText.EURgerman += " versteckt";
+            sheikText.SetGerman(sheikText.GetGerman() + " versteckt");
             sheikText += ".";
         }
         CreateMessageFromTextObject(0x9152, 0, 0, 0,
-                                    AddColorsAndFormat(sheikText, { QM_RED, QM_GREEN, QM_RED, QM_GREEN }));
+                                    sheikText.AddColorsAndFormat({ QM_RED, QM_GREEN, QM_RED, QM_GREEN }));
 
         sheikText = Hint(SHEIK_LINE03).GetText();
-        CreateMessageFromTextObject(0x9153, 0, 0, 0, AddColorsAndFormat(sheikText));
+        CreateMessageFromTextObject(0x9153, 0, 0, 0, sheikText.AddColorsAndFormat());
     }
 }
 
@@ -616,7 +617,7 @@ static void CreateDampeHint() {
 
     auto dampeText = Hint(DAMPE_DIARY_HINT).GetText();
     dampeText.Replace("%s", hookLocHint.GetText());
-    CreateMessageFromTextObject(0x5003, 0, 2, 3, AddColorsAndFormat(dampeText, { QM_PINK, QM_RED }));
+    CreateMessageFromTextObject(0x5003, 0, 2, 3, dampeText.AddColorsAndFormat({ QM_PINK, QM_RED }));
 }
 
 static void CreateSkulltulaHints() {
@@ -630,7 +631,7 @@ static void CreateSkulltulaHints() {
         hintText.Replace("%d", std::to_string((i + 1) * 10));
         hintText.Replace("%s", rewardItemText);
 
-        CreateMessageFromTextObject(0x9400 + i, 0, 2, 3, AddColorsAndFormat(hintText, { QM_RED, QM_GREEN }));
+        CreateMessageFromTextObject(0x9400 + i, 0, 2, 3, hintText.AddColorsAndFormat({ QM_RED, QM_GREEN }));
 
         location->SetAsHinted();
     }
@@ -673,9 +674,9 @@ static Text BuildDoorOfTimeText() {
 static Text BuildCountReq(const HintKey req, const Option& count) {
     Text requirement = Hint(req).GetTextCopy();
     if (count.Value<u8>() == 1) {
-        requirement.SetForm(SINGULAR);
+        requirement.SetForm(Text::Form::SINGULAR);
     } else {
-        requirement.SetForm(PLURAL);
+        requirement.SetForm(Text::Form::PLURAL);
     }
     requirement.Replace("%d", std::to_string(count.Value<u8>()));
     return requirement;
@@ -774,7 +775,7 @@ static void CreateAltarText(const std::vector<Text>& rewardHints) {
                      // How to open Door of Time, the event trigger is necessary to read the altar multiple times
                      "^" + BuildDoorOfTimeText() + EVENT_TRIGGER();
 
-    CreateMessageFromTextObject(0x7040, 0, 2, 3, AddColorsAndFormat(childText, { QM_GREEN, QM_RED, QM_BLUE }));
+    CreateMessageFromTextObject(0x7040, 0, 2, 3, childText.AddColorsAndFormat({ QM_GREEN, QM_RED, QM_BLUE }));
 
     // Adult Altar Text
     Text adultText = Hint(ADULT_ALTAR_TEXT_START).GetText() +
@@ -796,8 +797,8 @@ static void CreateAltarText(const std::vector<Text>& rewardHints) {
                      Hint(ADULT_ALTAR_TEXT_END).GetText() + EVENT_TRIGGER();
 
     CreateMessageFromTextObject(0x7088, 0, 2, 3,
-                                AddColorsAndFormat(adultText, { QM_RED, QM_YELLOW, QM_GREEN, QM_RED, QM_BLUE, QM_YELLOW,
-                                                                QM_PINK, QM_RED, QM_RED, QM_RED, QM_RED }));
+                                adultText.AddColorsAndFormat({ QM_RED, QM_YELLOW, QM_GREEN, QM_RED, QM_BLUE, QM_YELLOW,
+                                                               QM_PINK, QM_RED, QM_RED, QM_RED, QM_RED }));
 }
 
 static void CreateCompassAndGearMenuHints(const std::vector<Text>& rewardHints) {
@@ -805,7 +806,7 @@ static void CreateCompassAndGearMenuHints(const std::vector<Text>& rewardHints) 
                                                QM_BLUE,  QM_YELLOW, QM_PINK, QM_YELLOW };
     std::vector<Text> formattedRewardHints = {};
     for (u32 rewardId = R_KOKIRI_EMERALD; rewardId < DUNGEON_REWARDS_COUNT; rewardId++) {
-        formattedRewardHints.push_back(AddColorsAndFormat(rewardHints[rewardId], { rewardColors[rewardId] }));
+        formattedRewardHints.push_back(Text(rewardHints[rewardId]).AddColorsAndFormat({ rewardColors[rewardId] }));
     }
     std::vector<Text> compassTexts = CreateBaseCompassTexts();
 
@@ -889,21 +890,21 @@ void CreateMerchantsHints() {
         itemText->Replace("$", "");
     }
 
-    Text grannyCapitalItemText = grannyItemText.Capitalize();
+    grannyItemText.Capitalize();
 
     Text medigoronText = Hint(MEDIGORON_DIALOG).GetText();
     medigoronText.Replace("%s", medigoronItemText);
-    Text grannyText            = grannyCapitalItemText + Hint(GRANNY_DIALOG).GetText();
+    Text grannyText            = grannyItemText + Hint(GRANNY_DIALOG).GetText();
     Text carpetSalesmanTextOne = Hint(CARPET_SALESMAN_DIALOG_FIRST).GetText();
     carpetSalesmanTextOne.Replace("%s", carpetSalesmanItemText);
     Text carpetSalesmanTextTwo = Hint(CARPET_SALESMAN_DIALOG_SECOND).GetText();
     carpetSalesmanTextTwo.Replace("%s", carpetSalesmanItemClearText);
 
-    CreateMessageFromTextObject(0x9120, 0, 2, 3, AddColorsAndFormat(medigoronText, { QM_RED, QM_GREEN }));
-    CreateMessageFromTextObject(0x9121, 0, 2, 3, AddColorsAndFormat(grannyText, { QM_RED, QM_GREEN }));
-    CreateMessageFromTextObject(0x6077, 0, 2, 3, AddColorsAndFormat(carpetSalesmanTextOne, { QM_RED, QM_GREEN }));
+    CreateMessageFromTextObject(0x9120, 0, 2, 3, medigoronText.AddColorsAndFormat({ QM_RED, QM_GREEN }));
+    CreateMessageFromTextObject(0x9121, 0, 2, 3, grannyText.AddColorsAndFormat({ QM_RED, QM_GREEN }));
+    CreateMessageFromTextObject(0x6077, 0, 2, 3, carpetSalesmanTextOne.AddColorsAndFormat({ QM_RED, QM_GREEN }));
     CreateMessageFromTextObject(0x6078, 0, 2, 3,
-                                AddColorsAndFormat(carpetSalesmanTextTwo, { QM_RED, QM_YELLOW, QM_RED }));
+                                carpetSalesmanTextTwo.AddColorsAndFormat({ QM_RED, QM_YELLOW, QM_RED }));
 }
 
 void CreateGossipStoneHints() {
