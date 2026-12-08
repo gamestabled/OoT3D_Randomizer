@@ -34,18 +34,15 @@ PYTHON := $(shell command -v python3 > /dev/null 2>&1 && echo python3 || echo py
 #     - icon.png
 #     - <libctru folder>/default_icon.png
 #---------------------------------------------------------------------------------
-APP_TITLE       :=  Ocarina of Time 3D Randomizer
-APP_AUTHOR      :=  Gamestabled
-APP_DESCRIPTION :=  A different Ocarina of Time experience
-TARGET		    :=	$(notdir $(CURDIR))
-BUILD		    :=	build
-SOURCES			:=	$(sort $(dir $(wildcard source/*/ source/ shared/)))
-DATA		    :=	data
-INCLUDES		:=	include $(SOURCES)
-GRAPHICS		:=	gfx
-GFXBUILD		:=	$(BUILD)
+APP_TITLE		:=	Ocarina of Time 3D Randomizer
+APP_AUTHOR		:=	OoT3DR Team
+APP_DESCRIPTION	:=	A randomizer patch for OoT3D to be used with Luma for Nintendo 3DS
+TARGET			:=	$(notdir $(CURDIR))
+BUILD			:=	build
 ROMFS			:=	romfs
-#GFXBUILD		:=	$(ROMFS)/gfx
+# SOURCES and INCLUDES are defined below
+SOURCE_DIRS		:=	shared source
+INCLUDE_DIRS	:=	include
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -54,25 +51,24 @@ ARCH	:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 
 CFLAGS	:=	-g -Wall -O2 -mword-relocations \
 			-fomit-frame-pointer -ffunction-sections \
-			-fdiagnostics-color=always $(ARCH)
+			-fdiagnostics-color=always $(ARCH) \
+			$(INCLUDE) -D__3DS__
 
-CFLAGS	+=	$(INCLUDE) -D__3DS__
-
-CXXFLAGS	:= $(CFLAGS) -fno-exceptions -fno-var-tracking-assignments -std=gnu++17 -Wreorder
+CXXFLAGS:=	$(CFLAGS) -fno-exceptions -fno-var-tracking-assignments -std=gnu++17 -Wreorder
 
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS	:= -lctru -lm
+LIBS	:=	-lctru -lm
 
 # Auto-generated CPP file
 PATCH_SYMBOLS_FILE	:=	patch_symbols.cpp
 
 # Debug-specific flags
-debug ?= 0
+debug	?=	0
 ifneq ($(debug), 0)
-	CFLAGS += -g -DENABLE_DEBUG
-	CXXFLAGS += -g -DENABLE_DEBUG
+	CFLAGS 	+=	-g -DENABLE_DEBUG
+	CXXFLAGS+=	-g -DENABLE_DEBUG
 endif
 
 # Enable this to skip building the basecode patches
@@ -82,7 +78,7 @@ app_only ?= 0
 # list of directories containing libraries, this must be the top level containing
 # include and lib
 #---------------------------------------------------------------------------------
-LIBDIRS	:= $(CTRULIB)
+LIBDIRS	:=	$(CTRULIB)
 
 
 #---------------------------------------------------------------------------------
@@ -92,12 +88,15 @@ LIBDIRS	:= $(CTRULIB)
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 #---------------------------------------------------------------------------------
 
+SOURCES	:=	$(shell find $(SOURCE_DIRS) -type d)
+INCLUDES:=	$(INCLUDE_DIRS) $(SOURCES)
+
 export OUTPUT	:=	$(CURDIR)/$(TARGET)
 export TOPDIR	:=	$(CURDIR)
 
 export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
-			$(foreach dir,$(GRAPHICS),$(CURDIR)/$(dir)) \
-			$(foreach dir,$(DATA),$(CURDIR)/$(dir))
+					$(foreach dir,$(GRAPHICS),$(CURDIR)/$(dir)) \
+					$(foreach dir,$(DATA),$(CURDIR)/$(dir))
 
 export DEPSDIR	:=	$(CURDIR)/$(BUILD)
 
