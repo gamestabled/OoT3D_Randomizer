@@ -30,6 +30,12 @@ enum class HintType {
     MaxCount,
 };
 
+struct HintClarityLevels {
+    std::vector<Text> obscure;
+    std::vector<Text> ambiguous;
+    Text clear;
+};
+
 struct HintDistributionSetting {
     HintType type;
     u8 order;
@@ -74,148 +80,41 @@ enum class HintCategory {
 class HintText {
   public:
     HintText() = default;
-    HintText(std::vector<Text> obscureText_, std::vector<Text> ambiguousText_, Text clearText_, HintCategory type_)
-        : obscureText(std::move(obscureText_)), ambiguousText(std::move(ambiguousText_)),
-          clearText(std::move(clearText_)), type(type_) {
-    }
 
-    static auto Item(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {}, Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText), HintCategory::Item };
-    }
+    static void InitTable(void);
+    static std::vector<HintText> GetHintsOfCategory(HintCategory category);
 
-    static auto Always(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {}, Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText), HintCategory::Always };
-    }
-
-    static auto Sometimes(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                          Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::Sometimes };
-    }
-
-    static auto Exclude(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                        Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::Exclude };
-    }
-
-    static auto Entrance(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                         Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::Entrance };
-    }
-
-    static auto Region(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {}, Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText), HintCategory::Region };
-    }
-
-    static auto Junk(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {}, Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText), HintCategory::Junk };
-    }
-
-    static auto DungeonName(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                            Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::DungeonName };
-    }
-
-    static auto Boss(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {}, Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText), HintCategory::Boss };
-    }
-
-    static auto Bridge(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {}, Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText), HintCategory::Bridge };
-    }
-
-    static auto GanonsBossKey(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                              Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::GanonsBossKey };
-    }
-
-    static auto LACS(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {}, Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText), HintCategory::LACS };
-    }
-
-    static auto Altar(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {}, Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText), HintCategory::Altar };
-    }
-
-    static auto Validation(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                           Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::Validation };
-    }
-
-    static auto LightArrow(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                           Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::LightArrow };
-    }
-
-    static auto MasterSword(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                            Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::MasterSword };
-    }
-
-    static auto DampeHint(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                          Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::DampeHint };
-    }
-
-    static auto GanonLine(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                          Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::GanonLine };
-    }
-
-    static auto SheikLine(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                          Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::SheikLine };
-    }
-
-    static auto MerchantsDialogs(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                                 Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::MerchantsDialogs };
-    }
-
-    static auto SkulltulaHints(std::vector<Text>&& obscureText, std::vector<Text>&& ambiguousText = {},
-                               Text&& clearText = {}) {
-        return HintText{ std::move(obscureText), std::move(ambiguousText), std::move(clearText),
-                         HintCategory::SkulltulaHints };
+    static HintText& Get(HintKey key) {
+        return table[key];
     }
 
     Text& GetObscure() {
-        return RandomElement(obscureText);
+        return RandomElement(levels.obscure);
     }
 
     const Text& GetObscure() const {
-        return RandomElement(obscureText);
+        return RandomElement(levels.obscure);
     }
 
     Text& GetAmbiguous() {
-        if (ambiguousText.size() > 0) {
-            return RandomElement(ambiguousText);
+        if (levels.ambiguous.empty()) {
+            return RandomElement(levels.obscure);
         }
-        return RandomElement(obscureText);
+        return RandomElement(levels.ambiguous);
     }
 
     const Text& GetAmbiguous() const {
-        if (ambiguousText.size() > 0) {
-            return RandomElement(ambiguousText);
+        if (levels.ambiguous.empty()) {
+            return RandomElement(levels.obscure);
         }
-        return RandomElement(obscureText);
+        return RandomElement(levels.ambiguous);
     }
 
     const Text& GetClear() const {
-        if (clearText.GetNAEnglish().empty()) {
+        if (levels.clear.GetNAEnglish().empty()) {
             return GetObscure();
         }
-        return clearText;
+        return levels.clear;
     }
 
     const Text& GetText() const {
@@ -238,23 +137,71 @@ class HintText {
         }
     }
 
-    HintCategory GetType() const {
-        return type;
+    HintCategory GetCategory() const {
+        return category;
     }
 
     bool operator==(const HintText& right) const {
-        return obscureText == right.obscureText && ambiguousText == right.ambiguousText && clearText == right.clearText;
+        return levels.obscure == right.levels.obscure && levels.ambiguous == right.levels.ambiguous &&
+               levels.clear == right.levels.clear;
     }
     bool operator!=(const HintText& right) const {
         return !operator==(right);
     }
 
   private:
-    std::vector<Text> obscureText   = {};
-    std::vector<Text> ambiguousText = {};
-    Text clearText;
-    HintCategory type;
+    static std::array<HintText, KEY_ENUM_MAX> table;
+
+    HintCategory category;
+    HintClarityLevels levels;
+
+    HintText(HintCategory category_, HintClarityLevels&& levels_) : category(category_), levels(std::move(levels_)) {
+    }
+
+    static void InitTable_Base(void);
+    static void InitTable_Sometimes(void);
+    static void InitTable_Areas(void);
+    static void InitTable_Junk(void);
+
+    static void InitTable_Items_BaseInventory(void);
+    static void InitTable_Items_MapsCompasses(void);
+    static void InitTable_Items_Refills(void);
+    static void InitTable_Items_Souls(void);
+    static void InitTable_Items_Bottles(void);
+    static void InitTable_Items_Misc(void);
+    static void InitTable_Items_Rewards(void);
+    static void InitTable_Items_Keys(void);
+    static void InitTable_Items_Progressive(void);
+    static void InitTable_Items_Songs(void);
+
+    static void InitTable_Exclude_Field(void);
+    static void InitTable_Exclude_Castle(void);
+    static void InitTable_Exclude_Mountain(void);
+    static void InitTable_Exclude_River(void);
+    static void InitTable_Exclude_Woods(void);
+    static void InitTable_Exclude_Desert(void);
+
+    static void InitTable_Exclude_DekuTree(void);
+    static void InitTable_Exclude_DodongosCavern(void);
+    static void InitTable_Exclude_JabuJabusBelly(void);
+    static void InitTable_Exclude_ForestTemple(void);
+    static void InitTable_Exclude_FireTemple(void);
+    static void InitTable_Exclude_WaterTemple(void);
+    static void InitTable_Exclude_SpiritTemple(void);
+    static void InitTable_Exclude_ShadowTemple(void);
+    static void InitTable_Exclude_BottomOfTheWell(void);
+    static void InitTable_Exclude_IceCavern(void);
+    static void InitTable_Exclude_GerudoTrainingGround(void);
+    static void InitTable_Exclude_GanonsCastle(void);
+
+    static void Set(HintKey key, HintCategory category, HintClarityLevels&& levels) {
+        table[key] = HintText{ category, std::move(levels) };
+    }
 };
+
+static inline const HintText& Hint(HintKey hintKey) {
+    return HintText::Get(hintKey);
+}
 
 using ConditionalAlwaysHint = std::pair<LocationKey, std::function<bool()>>;
 
@@ -263,7 +210,7 @@ extern std::array<DungeonImportance, 10> dungeonImportance;
 
 extern std::array<ConditionalAlwaysHint, 9> conditionalAlwaysHints;
 
-extern HintKey GetHintRegionHintKey(const AreaKey area);
-extern void CreateGossipStoneHints();
-extern void CreateMiscHints();
-extern void CreateMerchantsHints();
+HintKey GetHintRegionHintKey(const AreaKey area);
+void CreateGossipStoneHints();
+void CreateMiscHints();
+void CreateMerchantsHints();

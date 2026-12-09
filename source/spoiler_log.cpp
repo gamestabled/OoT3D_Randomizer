@@ -5,7 +5,7 @@
 #include "entrance.hpp"
 #include "globals.hpp"
 #include "gold_skulltulas.hpp"
-#include "item_list.hpp"
+#include "item.hpp"
 #include "item_location.hpp"
 #include "ocarina_notes.hpp"
 #include "random.hpp"

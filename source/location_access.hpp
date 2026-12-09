@@ -1,7 +1,7 @@
 #pragma once
 
 #include "fill.hpp"
-#include "hint_list.hpp"
+#include "hints.hpp"
 #include "item_location.hpp"
 #include "keys.hpp"
 #include "logic.hpp"

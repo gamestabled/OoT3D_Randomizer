@@ -4,7 +4,7 @@
 #include "dungeon.hpp"
 #include "entrance.hpp"
 #include "fill.hpp"
-#include "hint_list.hpp"
+#include "hints.hpp"
 #include "item_location.hpp"
 #include "item_pool.hpp"
 #include "logic.hpp"
@@ -114,6 +114,17 @@ constexpr std::array<HintSetting, 4> hintSettingTable{ {
 
 std::array<DungeonImportance, 10> dungeonImportance;
 
+std::vector<HintText> HintText::GetHintsOfCategory(HintCategory category) {
+    std::vector<HintText> hintsInCategory = {};
+
+    for (const auto& hint : table) {
+        if (hint.GetCategory() == category) {
+            hintsInCategory.push_back(hint);
+        }
+    }
+    return hintsInCategory;
+}
+
 static Area* GetHintRegion(const AreaKey area) {
 
     std::vector<AreaKey> alreadyChecked = {};
@@ -171,7 +182,7 @@ static std::vector<LocationKey> GetAccessibleGossipStones(const LocationKey hint
 
 static void AddHint(const Text hint, const LocationKey gossipStone, const std::vector<u8>& colors = {}) {
     // save hints as dummy items for writing to the spoiler log
-    NewItem(gossipStone, Item{ ITEMTYPE_EVENT, GI_RUPEE_BLUE_LOSE, ITEMCLASS_NONE, &noVariable, NONE, hint });
+    Item::SetHint(gossipStone, hint);
     Location(gossipStone)->SetPlacedItem(gossipStone);
 
     // create the in game message
@@ -419,9 +430,20 @@ static void CreateGoodItemHint() {
     CreateRandomLocationHint(true);
 }
 
-static void CreateJunkHint() {
+static void PlaceJunkHintAt(const LocationKey gossipStone) {
     // duplicate junk hints are possible for now
-    const HintText junkHint = RandomElement(GetHintCategory(HintCategory::Junk));
+    const Text junkHint = RandomElement(HintText::GetHintsOfCategory(HintCategory::Junk)).GetText();
+
+    PlacementLog_Msg("\tMessage: ");
+    PlacementLog_Msg(junkHint.GetNAEnglish());
+    PlacementLog_Msg("\n\n");
+
+    bool isTingle = junkHint.GetNAEnglish().find("Tingle") != std::string::npos;
+    u8 color      = isTingle ? QM_GREEN : QM_PINK;
+    AddHint(junkHint, gossipStone, { color });
+}
+
+static void CreateJunkHint() {
     LogicReset();
     const std::vector<LocationKey> gossipStones = GetAccessibleLocations(gossipStoneLocations);
     if (gossipStones.empty()) {
@@ -429,15 +451,7 @@ static void CreateJunkHint() {
         return;
     }
     LocationKey gossipStone = RandomElement(gossipStones);
-    Text hint               = junkHint.GetText();
-
-    PlacementLog_Msg("\tMessage: ");
-    PlacementLog_Msg(hint.GetNAEnglish());
-    PlacementLog_Msg("\n\n");
-
-    bool tingle = hint.GetNAEnglish().find("Tingle") != std::string::npos;
-    u8 color    = tingle ? QM_GREEN : QM_PINK;
-    AddHint(hint, gossipStone, { color });
+    PlaceJunkHintAt(gossipStone);
 }
 
 static std::vector<LocationKey> CalculateBarrenRegions() {
@@ -534,7 +548,7 @@ static void CreateTrialHints() {
 static void CreateGanonText() {
 
     // funny ganon line
-    auto ganonText = RandomElement(GetHintCategory(HintCategory::GanonLine)).GetText();
+    auto ganonText = RandomElement(HintText::GetHintsOfCategory(HintCategory::GanonLine)).GetText();
     CreateMessageFromTextObject(0x70CB, 0, 2, 3, ganonText.AddColorsAndFormat());
 
     // Get the location of the light arrows
@@ -584,8 +598,7 @@ static void CreateGanonText() {
             sheikText = Hint(SHEIK_LIGHT_ARROW_LOCATION_HINT).GetText() + "#" +
                         GetHintRegion(Location(lightArrowLocation[0])->GetParentRegionKey())->GetHint().GetText() + "#";
         }
-        sheikText.SetGerman(sheikText.GetGerman() + " versteckt hat");
-        sheikText += ".";
+        sheikText += Hint(SHEIK_LIGHT_ARROW_LOCATION_HINT_SUFFIX).GetText() + ".";
         if (ShuffleMasterSword) {
             // Add second text box
             sheikText += "^";
@@ -596,8 +609,7 @@ static void CreateGanonText() {
                     Hint(SHEIK_MASTER_SWORD_LOCATION_HINT).GetText() + "#" +
                     GetHintRegion(Location(masterSwordLocation[0])->GetParentRegionKey())->GetHint().GetText() + "#";
             }
-            sheikText.SetGerman(sheikText.GetGerman() + " versteckt");
-            sheikText += ".";
+            sheikText += Hint(SHEIK_MASTER_SWORD_LOCATION_HINT_SUFFIX).GetText() + ".";
         }
         CreateMessageFromTextObject(0x9152, 0, 0, 0,
                                     sheikText.AddColorsAndFormat({ QM_RED, QM_GREEN, QM_RED, QM_GREEN }));
@@ -881,7 +893,7 @@ void CreateMerchantsHints() {
         grannyItemText         = Location(KAK_GRANNYS_SHOP)->GetPlacedItem().GetHint().GetTextCopy();
         carpetSalesmanItemText = Location(WASTELAND_BOMBCHU_SALESMAN)->GetPlacedItem().GetHint().GetTextCopy();
     } else {
-        medigoronItemText = grannyItemText = carpetSalesmanItemText = hintTable[HINT_MYSTERIOUS].GetTextCopy();
+        medigoronItemText = grannyItemText = carpetSalesmanItemText = Hint(HINT_MYSTERIOUS).GetTextCopy();
     }
     Text carpetSalesmanItemClearText = Location(WASTELAND_BOMBCHU_SALESMAN)->GetPlacedItem().GetHint().GetClear();
 
@@ -1002,7 +1014,7 @@ void CreateGossipStoneHints() {
             // Only filter locations that had a random item placed at them (e.g. don't get cow locations if shuffle cows
             // is off)
             auto alwaysHintLocations = FilterFromPool(allLocations, [](const LocationKey loc) {
-                return Location(loc)->GetHint().GetType() == HintCategory::Always && Location(loc)->IsHintable() &&
+                return Location(loc)->GetHint().GetCategory() == HintCategory::Always && Location(loc)->IsHintable() &&
                        !(Location(loc)->IsHintedAt());
             });
 
@@ -1116,7 +1128,7 @@ void CreateGossipStoneHints() {
             } else if (type == HintType::Sometimes) {
                 std::vector<LocationKey> sometimesHintLocations =
                     FilterFromPool(allLocations, [](const LocationKey loc) {
-                        return Location(loc)->GetHint().GetType() == HintCategory::Sometimes &&
+                        return Location(loc)->GetHint().GetCategory() == HintCategory::Sometimes &&
                                Location(loc)->IsHintable() && !(Location(loc)->IsHintedAt());
                     });
                 CreateLocationHint(sometimesHintLocations);
@@ -1157,8 +1169,7 @@ void CreateGossipStoneHints() {
     // If any gossip stones failed to have a hint placed on them for some reason, place a junk hint as a failsafe.
     for (LocationKey gossipStone : FilterFromPool(
              gossipStoneLocations, [](const LocationKey loc) { return Location(loc)->GetPlacedItemKey() == NONE; })) {
-        const HintText junkHint = RandomElement(GetHintCategory(HintCategory::Junk));
-        AddHint(junkHint.GetText(), gossipStone, { QM_PINK });
+        PlaceJunkHintAt(gossipStone);
     }
 
     // Getting gossip stone locations temporarily sets one location to not be reachable.

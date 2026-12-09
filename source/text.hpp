@@ -83,9 +83,6 @@ class Text {
     const std::string& GetGerman() const {
         return translations.german;
     }
-    void SetGerman(std::string&& str) {
-        translations.german = str;
-    }
 
     operator std::string() const {
         return translations.english.NA;

@@ -5,7 +5,6 @@
 #include "dungeon.hpp"
 #include "enemizer.hpp"
 #include "entrance.hpp"
-#include "hint_list.hpp"
 #include "hints.hpp"
 #include "item_location.hpp"
 #include "item_pool.hpp"
@@ -731,7 +730,7 @@ static void RandomizeDungeonRewards() {
         0x00000010, // Shadow Medallion
         0x00000020, // Light Medallion
     };
-    int baseOffset = ItemTable(KOKIRI_EMERALD).GetItemID();
+    u16 baseOffset = ItemTable(KOKIRI_EMERALD).GetGiId();
 
     // End of Dungeons includes Link's Pocket
     if (ShuffleRewards.Is(REWARDSHUFFLE_END_OF_DUNGEON)) {
@@ -759,7 +758,7 @@ static void RandomizeDungeonRewards() {
 
             s32 rewardId;
             if (loc->GetPlacedItemKey() != NONE) {
-                rewardId = loc->GetPlacedItem().GetItemID() - baseOffset;
+                rewardId = loc->GetPlacedItem().GetGiId() - baseOffset;
             } else {
                 // Dungeon reward locations might not have an item placed yet if some reward items
                 // were added to the starting inventory.
@@ -786,7 +785,7 @@ static void RandomizeDungeonRewards() {
         }
         ItemKey startingReward = RandomElement(rewards, true);
 
-        LinksPocketRewardBitMask = bitMaskTable[ItemTable(startingReward).GetItemID() - baseOffset];
+        LinksPocketRewardBitMask = bitMaskTable[ItemTable(startingReward).GetGiId() - baseOffset];
         PlaceItemInLocation(LINKS_POCKET, startingReward);
         // erase the stone/medallion from the Item Pool
         FilterAndEraseFromPool(ItemPool, [startingReward](const ItemKey i) { return i == startingReward; });
