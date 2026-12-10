@@ -112,6 +112,10 @@ ifeq ($(filter $(PATCH_SYMBOLS_FILE),$(CPPFILES)),)
 	CPPFILES	+= $(PATCH_SYMBOLS_FILE)
 endif
 
+# Put certain files first to avoid issues with static initialization order.
+INIT_FIRST	:=	dl_%
+CPPFILES	:=	$(filter $(INIT_FIRST),$(CPPFILES)) $(filter-out $(INIT_FIRST),$(CPPFILES))
+
 #---------------------------------------------------------------------------------
 # use CXX for linking C++ projects, CC for standard C
 #---------------------------------------------------------------------------------

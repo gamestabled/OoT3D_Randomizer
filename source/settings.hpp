@@ -3,6 +3,7 @@
 #include "category.hpp"
 #include "cosmetics.hpp"
 #include "debug.hpp"
+#include "descriptions.hpp"
 #include "glitches.hpp"
 #include "menu.hpp"
 #include "pool_functions.hpp"
@@ -13,7 +14,6 @@
 #include <3ds.h>
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -23,15 +23,13 @@
 class Option {
   public:
     static Option Bool(std::string name_, std::vector<std::string> options_,
-                       std::vector<std::string_view> optionDescriptions_,
-                       OptionCategory category_ = OptionCategory::Setting, u8 defaultOption_ = 0,
-                       bool defaultHidden_ = false) {
+                       std::vector<Description> optionDescriptions_, OptionCategory category_ = OptionCategory::Setting,
+                       u8 defaultOption_ = 0, bool defaultHidden_ = false) {
         return Option{ false,     u8{ 0 },        std::move(name_), std::move(options_), std::move(optionDescriptions_),
                        category_, defaultOption_, defaultHidden_ };
     }
 
-    static Option U8(std::string name_, std::vector<std::string> options_,
-                     std::vector<std::string_view> optionDescriptions_,
+    static Option U8(std::string name_, std::vector<std::string> options_, std::vector<Description> optionDescriptions_,
                      OptionCategory category_ = OptionCategory::Setting, u8 defaultOption_ = 0,
                      bool defaultHidden_ = false) {
         return Option{ u8{ 0 },   u8{ 0 },        std::move(name_), std::move(options_), std::move(optionDescriptions_),
@@ -39,17 +37,15 @@ class Option {
     }
 
     static Option Bool(u8 indent_, std::string name_, std::vector<std::string> options_,
-                       std::vector<std::string_view> optionDescriptions_,
-                       OptionCategory category_ = OptionCategory::Setting, u8 defaultOption_ = 0,
-                       bool defaultHidden_ = false) {
+                       std::vector<Description> optionDescriptions_, OptionCategory category_ = OptionCategory::Setting,
+                       u8 defaultOption_ = 0, bool defaultHidden_ = false) {
         return Option{ false,     indent_,        std::move(name_), std::move(options_), std::move(optionDescriptions_),
                        category_, defaultOption_, defaultHidden_ };
     }
 
     static Option U8(u8 indent_, std::string name_, std::vector<std::string> options_,
-                     std::vector<std::string_view> optionDescriptions_,
-                     OptionCategory category_ = OptionCategory::Setting, u8 defaultOption_ = 0,
-                     bool defaultHidden_ = false) {
+                     std::vector<Description> optionDescriptions_, OptionCategory category_ = OptionCategory::Setting,
+                     u8 defaultOption_ = 0, bool defaultHidden_ = false) {
         return Option{ u8{ 0 },   indent_,        std::move(name_), std::move(options_), std::move(optionDescriptions_),
                        category_, defaultOption_, defaultHidden_ };
     }
@@ -118,7 +114,7 @@ class Option {
         hidden = defaultHidden;
     }
 
-    std::string_view GetSelectedOptionDescription() const {
+    Description GetSelectedOptionDescription() const {
         // bounds checking
         if (selectedOption >= optionDescriptions.size()) {
             return optionDescriptions[optionDescriptions.size() - 1];
@@ -216,7 +212,7 @@ class Option {
 
   private:
     Option(u8 var_, u8 indent_, std::string name_, std::vector<std::string> options_,
-           std::vector<std::string_view> optionDescriptions_, OptionCategory category_, u8 defaultOption_,
+           std::vector<Description> optionDescriptions_, OptionCategory category_, u8 defaultOption_,
            bool defaultHidden_)
         : var(var_), indent(indent_), name(std::move(name_)), options(std::move(options_)),
           optionDescriptions(std::move(optionDescriptions_)), category(category_), defaultOption(defaultOption_),
@@ -227,7 +223,7 @@ class Option {
     }
 
     Option(bool var_, u8 indent_, std::string name_, std::vector<std::string> options_,
-           std::vector<std::string_view> optionDescriptions_, OptionCategory category_, u8 defaultOption_,
+           std::vector<Description> optionDescriptions_, OptionCategory category_, u8 defaultOption_,
            bool defaultHidden_)
         : var(var_), indent(indent_), name(std::move(name_)), options(std::move(options_)),
           optionDescriptions(std::move(optionDescriptions_)), category(category_), defaultOption(defaultOption_),
@@ -241,7 +237,7 @@ class Option {
     u8 indent = 0;
     std::string name;
     std::vector<std::string> options;
-    std::vector<std::string_view> optionDescriptions;
+    std::vector<Description> optionDescriptions;
     u8 selectedOption = 0;
     bool locked       = false;
     bool hidden       = false;
@@ -258,37 +254,37 @@ enum class MenuType {
 
 class Menu {
   public:
-    static Menu SubMenu(std::string name_, std::vector<Option*>* settingsList_, std::string_view description_ = "",
+    static Menu SubMenu(std::string name_, std::vector<Option*>* settingsList_, Description description_ = "",
                         bool printInSpoiler_ = true) {
         return Menu{ std::move(name_), MenuType::SubMenu,       std::move(settingsList_),
                      OPTION_MENU,      std::move(description_), printInSpoiler_ };
     }
 
-    static Menu SubMenu(std::string name_, std::vector<Menu*>* itemsList_, std::string_view description_ = "",
+    static Menu SubMenu(std::string name_, std::vector<Menu*>* itemsList_, Description description_ = "",
                         bool printInSpoiler_ = true) {
         return Menu{ std::move(name_), MenuType::SubMenu,       std::move(itemsList_),
                      SUB_MENU,         std::move(description_), printInSpoiler_ };
     }
 
-    static Menu Action(std::string name_, u8 mode_, std::string_view description_ = "") {
+    static Menu Action(std::string name_, u8 mode_, Description description_ = "") {
         return Menu{ std::move(name_), MenuType::Action, std::move(mode_), std::move(description_) };
     }
 
     Menu() = default;
 
     Menu(std::string name_, MenuType type_, std::vector<Option*>* settingsList_, u8 mode_,
-         std::string_view description_ = "", bool printInSpoiler_ = true)
+         Description description_ = "", bool printInSpoiler_ = true)
         : name(std::move(name_)), type(type_), settingsList(std::move(settingsList_)), mode(mode_),
           description(std::move(description_)), printInSpoiler(printInSpoiler_) {
     }
 
-    Menu(std::string name_, MenuType type_, std::vector<Menu*>* itemsList_, u8 mode_,
-         std::string_view description_ = "", bool printInSpoiler_ = true)
+    Menu(std::string name_, MenuType type_, std::vector<Menu*>* itemsList_, u8 mode_, Description description_ = "",
+         bool printInSpoiler_ = true)
         : name(std::move(name_)), type(type_), itemsList(std::move(itemsList_)), mode(mode_),
           description(std::move(description_)), printInSpoiler(printInSpoiler_) {
     }
 
-    Menu(std::string name_, MenuType type_, u8 mode_, std::string_view description_ = "")
+    Menu(std::string name_, MenuType type_, u8 mode_, Description description_ = "")
         : name(std::move(name_)), type(type_), mode(mode_), description(std::move(description_)) {
     }
 
@@ -323,15 +319,32 @@ class Menu {
     std::vector<Option*>* settingsList;
     std::vector<Menu*>* itemsList;
     u8 mode;
-    u16 menuIdx                  = 0;
-    u16 settingBound             = 0;
-    int selectedSetting          = 0;
-    std::string_view description = "";
-    bool printInSpoiler          = true;
-    bool locked                  = false;
+    u16 menuIdx             = 0;
+    u16 settingBound        = 0;
+    int selectedSetting     = 0;
+    Description description = "";
+    bool printInSpoiler     = true;
+    bool locked             = false;
 };
 
 namespace Settings {
+
+template <typename T, size_t N, typename Func>
+static std::vector<Option*> mapArrayToOptions(const T (&array)[N], Func mapper) {
+    static std::vector<Option> optionObjects;
+    optionObjects.reserve(N);
+    std::vector<Option*> optionPointers = {};
+    for (T elem : array) {
+        Option opt = mapper(elem);
+        optionObjects.push_back(std::move(opt));
+        optionPointers.push_back(&optionObjects.back());
+    }
+    return optionPointers;
+}
+
+std::vector<std::string> NumOpts(int min, int max, int step = 1, std::string textBefore = {},
+                                 std::string textAfter = {});
+std::vector<std::string> MultiVecOpts(std::vector<std::vector<std::string>> optionsVector);
 void UpdateSettings();
 SettingsContext FillContext();
 void InitSettings();
@@ -358,6 +371,7 @@ std::string TitleId();
 extern std::string seed;
 extern std::array<u8, 5> hashIconIndexes;
 
+extern Option RandomizeOpen;
 extern Option OpenForest;
 extern Option OpenKakariko;
 extern Option OpenDoorOfTime;
@@ -374,6 +388,7 @@ extern Option BridgeHeartCount;
 extern Option RandomGanonsTrials;
 extern Option GanonsTrialsCount;
 
+extern Option RandomizeWorld;
 extern Option StartingAge;
 extern u8 ResolvedStartingAge;
 extern Option ShuffleEntrances;
@@ -395,14 +410,30 @@ extern Option BombchusInLogic;
 extern Option AmmoDrops;
 extern Option HeartDropRefill;
 extern Option MQDungeonCount;
+extern u8 MQSet;
+extern bool DungeonModesKnown[DUNGEON_COUNT];
 extern Option SetDungeonTypes;
+extern Option MQDeku;
+extern Option MQDodongo;
+extern Option MQJabu;
+extern Option MQForest;
+extern Option MQFire;
+extern Option MQWater;
+extern Option MQSpirit;
+extern Option MQShadow;
+extern Option MQBotW;
+extern Option MQIceCavern;
+extern Option MQGTG;
+extern Option MQCastle;
 extern Option TriforceHunt;
 extern Option TriforcePiecesTotal;
 extern Option TriforcePiecesRequired;
 extern Option Enemizer;
 extern Option EnemizerListToggle;
 extern std::vector<Option*> enemizerListOptions;
+extern Menu enemizerListMenu;
 
+extern Option RandomizeShuffle;
 extern Option ShuffleRewards;
 extern Option LinksPocketItem;
 extern Option ShuffleSongs;
@@ -428,6 +459,7 @@ extern Option ShuffleRupees;
 extern Option ShuffleRecoveryHearts;
 extern Option ShuffleBigPoes;
 
+extern Option RandomizeDungeon;
 extern Option MapsAndCompasses;
 extern Option Keysanity;
 extern Option GerudoKeys;
@@ -512,9 +544,11 @@ extern Option FreeCamera;
 extern Option RandomGsLocations;
 extern Option GsLocGuaranteeNew;
 extern Option RandomSongNotes;
+extern Option FrogSongTimeMult;
 extern bool HasNightStart;
 
 extern Option FaroresWindAnywhere;
+extern Option AgeItemsToggle;
 extern Option AgeItemsInLogic;
 extern Option StickAsAdult;
 extern Option BoomerangAsAdult;
@@ -613,6 +647,10 @@ extern Option StartingOcarinaButtonR;
 extern Option StartingOcarinaButtonX;
 extern Option StartingOcarinaButtonY;
 extern Option StartingOcarinaButtonA;
+
+extern Menu startingInventory;
+extern Menu startingEnemySouls;
+extern Menu startingOcarinaButtons;
 
 // Logic Settings
 extern Option Logic;
@@ -798,6 +836,7 @@ extern Option ChosenSimpleMode;
 extern Option BombchuTrailInnerColor;
 extern Option BombchuTrailOuterColor;
 extern Option BombchuTrailDuration;
+extern Option GanonBloodColor;
 extern std::string finalChildTunicColor;
 extern std::string finalKokiriTunicColor;
 extern std::string finalGoronTunicColor;
@@ -824,6 +863,7 @@ extern Option ColoredBossKeys;
 extern Option MirrorWorld;
 extern Option BetaSoldOut;
 extern Option SoullessEnemiesLook;
+extern Option SoullessColor;
 
 extern Option ShuffleMusic;
 extern Option ShuffleBGM;
@@ -860,12 +900,42 @@ extern std::vector<Option*> startingOtherOptions;
 extern std::vector<Option*> trickOptions;
 extern std::vector<Option*> glitchCategories;
 extern std::vector<Option*> miscGlitches;
+extern std::vector<Option*> dungeonOptions;
+extern std::vector<Option*> keyRingOptions;
+extern std::vector<Option*> miscOptions;
+extern std::vector<Option*> gameplayOptions;
+extern std::vector<Option*> itemUsabilityOptions;
+extern std::vector<Option*> multiplayerOptions;
+extern std::vector<Option*> openOptions;
+extern std::vector<Option*> worldOptions;
+extern std::vector<Option*> shuffleOptions;
+extern std::vector<Option*> shuffleDungeonItemOptions;
+extern std::vector<Option*> timesaverOptions;
+extern std::vector<Option*> itemPoolOptions;
+extern std::vector<Option*> preferenceOptions;
+extern std::vector<Option*> ingameDefaultOptions;
+extern std::vector<Option*> logicOptions;
 
 extern std::vector<Menu*> startingInventoryOptions;
 extern std::vector<Menu*> detailedLogicOptions;
+extern std::vector<Menu*> settingsPresetItems;
+extern std::vector<Menu*> glitchOptions;
+extern std::vector<Menu*> personalizationOptions;
 
 extern std::vector<Menu*> mainMenu;
 
 extern std::vector<std::pair<Option*, u8>> racingOverrides;
 extern std::vector<std::pair<Option*, u8>> vanillaLogicOverrides;
+
+extern const u16 tunicRainbow;
+extern const u16 tunicSameAsKokiri;
+extern const u16 naviRainbow;
+extern const u16 naviSameAsInner;
+extern const u16 trailRainbow;
+extern const u16 trailSameAsInner;
+
+extern Color_RGBA8 finalBoomerangColor;
+extern Color_RGBA8 finalGanonBloodColor;
+extern Color_RGBA8 finalSoullessColor;
+
 } // namespace Settings

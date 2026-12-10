@@ -1,0 +1,5 @@
+# Overrides for setting list
+BasedOnStyle: InheritParentConfig
+AlignAfterOpenBracket: DontAlign
+AlignTrailingComments: false
+AlignConsecutiveAssignments: false

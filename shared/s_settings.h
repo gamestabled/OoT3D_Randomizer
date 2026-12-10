@@ -4,6 +4,9 @@
 #include "s_enemizer.h"
 #include "s_types.h"
 
+// Count of dungeons which can be set Vanilla or MQ
+#define DUNGEON_COUNT 12
+
 typedef enum BooleanSetting {
     OFF,
     ON,
@@ -561,7 +564,7 @@ typedef struct SettingsContext {
     u8 heartDropRefill;
     u8 randomMQDungeons;
     u8 mqDungeonCount;
-    u8 dungeonModesKnown[12]; // 12 dungeons which can be set Vanilla or MQ
+    u8 dungeonModesKnown[DUNGEON_COUNT];
     u8 triforceHunt;
     u8 triforcePiecesTotal;
     u8 triforcePiecesRequired;
@@ -748,7 +751,7 @@ typedef struct SettingsContext {
     u8 ocarinaNoteInstrument;
 
     union {
-        u8 dungeonModes[12];
+        u8 dungeonModes[DUNGEON_COUNT];
         struct {
             u8 dekuTreeDungeonMode;
             u8 dodongosCavernDungeonMode;

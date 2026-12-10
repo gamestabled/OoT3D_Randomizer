@@ -54,15 +54,17 @@ void ItemLocation::OnInit(void) {
 }
 
 void ItemLocation::AddExcludeOption(void) {
-    // setting description  /*--------------------------------------------------*/
-    std::string_view desc = "Decide which locations you want to exclude from\n"
-                            "the location pool. Locations that require an item\n"
-                            "to be placed at them based on your current\n"
-                            "settings cannot be excluded and won't be shown\n"
-                            "unless you change your settings.\n"
-                            "\n"
-                            "If you exclude too many locations, it might not\n"
-                            "be possible to fill the world.";
+    //  "-----------SCREEN WIDTH (50 characters)-----------"
+    Description desc = {
+        "Decide which locations you want to exclude from",
+        "the location pool. Locations that require an item",
+        "to be placed at them based on your current",
+        "settings cannot be excluded and won't be shown",
+        "unless you change your settings.",
+        "",
+        "If you exclude too many locations, it might not",
+        "be possible to fill the world.",
+    };
 
     // add option to forbid any location from progress items
     if (name.length() < 23) {
