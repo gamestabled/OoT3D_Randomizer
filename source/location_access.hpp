@@ -1,39 +1,21 @@
 #pragma once
 
+#include "entrance.hpp"
 #include "fill.hpp"
 #include "hints.hpp"
 #include "item_location.hpp"
 #include "keys.hpp"
+#include "location_utils.hpp"
 #include "logic.hpp"
 
 #include <list>
 #include <string>
 #include <vector>
 
-typedef bool (*ConditionFn)();
-
-class EventAccess {
+class EventAccess : LogicConditionsHolder {
   public:
-    explicit EventAccess(bool* event_, std::vector<ConditionFn> conditions_met_) : event(event_) {
-        conditions_met.resize(2);
-        for (size_t i = 0; i < conditions_met_.size(); i++) {
-            conditions_met[i] = conditions_met_[i];
-        }
-    }
-
-    bool ConditionsMet() const {
-        if (Settings::Logic.Is(LOGIC_NONE) || Settings::Logic.Is(LOGIC_VANILLA)) {
-            return true;
-        } else if (Settings::Logic.Is(LOGIC_GLITCHLESS)) {
-            return conditions_met[0]();
-        } else if (Settings::Logic.Is(LOGIC_GLITCHED)) {
-            if (conditions_met[0]()) {
-                return true;
-            } else if (conditions_met[1] != NULL) {
-                return conditions_met[1]();
-            }
-        }
-        return false;
+    explicit EventAccess(bool* event_, LogicConditions logicConditions_)
+        : LogicConditionsHolder(logicConditions_), event(event_) {
     }
 
     bool CheckConditionAtAgeTime(bool& age, bool& time) {
@@ -47,7 +29,7 @@ class EventAccess {
         age  = true;
 
         Logic::UpdateHelpers();
-        return ConditionsMet();
+        return CheckLogicCondition();
     }
 
     void EventOccurred() {
@@ -60,36 +42,14 @@ class EventAccess {
 
   private:
     bool* event;
-    std::vector<ConditionFn> conditions_met;
 };
 
 // this class is meant to hold an item location with a boolean function to determine its accessibility from a specific
 // area
-class LocationAccess {
+class LocationAccess : LogicConditionsHolder {
   public:
-    explicit LocationAccess(LocationKey location_, std::vector<ConditionFn> conditions_met_) : location(location_) {
-        conditions_met.resize(2);
-        for (size_t i = 0; i < conditions_met_.size(); i++) {
-            conditions_met[i] = conditions_met_[i];
-        }
-    }
-
-    bool GetConditionsMet() const {
-        if (Settings::Logic.Is(LOGIC_NONE) || Settings::Logic.Is(LOGIC_VANILLA)) {
-            return true;
-        } else if ((!Logic::SoulSkulltula && Location(location)->IsCategory(Category::cSkulltula)) ||
-                   (!Logic::SoulDekuScrub && Location(location)->IsCategory(Category::cDekuScrub))) {
-            return false;
-        } else if (Settings::Logic.Is(LOGIC_GLITCHLESS)) {
-            return conditions_met[0]();
-        } else if (Settings::Logic.Is(LOGIC_GLITCHED)) {
-            if (conditions_met[0]()) {
-                return true;
-            } else if (conditions_met[1] != NULL) {
-                return conditions_met[1]();
-            }
-        }
-        return false;
+    explicit LocationAccess(LocationKey location_, LogicConditions logicConditions_)
+        : LogicConditionsHolder(logicConditions_), location(location_) {
     }
 
     bool CheckConditionAtAgeTime(bool& age, bool& time) const;
@@ -102,21 +62,25 @@ class LocationAccess {
 
   private:
     LocationKey location;
-    std::vector<ConditionFn> conditions_met;
 
     // Makes sure shop locations are buyable
     bool CanBuy() const;
 };
 
-class Entrance;
-enum class EntranceType;
-
 class Area {
+    struct AreaAccesses {
+        std::vector<EventAccess> events;
+        std::vector<LocationAccess> locations;
+        std::list<Entrance> exits;
+    };
+
   public:
-    Area();
-    Area(std::string regionName_, std::string scene_, HintKey hintKey_, bool timePass_,
-         std::vector<EventAccess> events_, std::vector<LocationAccess> locations_, std::list<Entrance> exits_);
-    ~Area();
+    Area() = default;
+    Area(std::string regionName_, std::string scene_, HintKey hintKey_, bool timePass_, AreaAccesses accesses)
+        : regionName(std::move(regionName_)), scene(std::move(scene_)), hintKey(hintKey_), timePass(timePass_),
+          events(std::move(accesses.events)), locations(std::move(accesses.locations)),
+          exits(std::move(accesses.exits)) {
+    }
 
     std::string regionName;
     std::string scene;

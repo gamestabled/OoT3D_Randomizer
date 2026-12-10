@@ -39,15 +39,19 @@ void GsTable_Init_LostWoods() {
                   { -620, 320, -635 },
                   { 30000, 0, 14000 },
               },
-              { [] {
-                   return IsChild && CanGetNightTimeGS && (HasNightStart || CanLeaveForest || CanPlay(SunsSong)) &&
-                          HookshotOrBoomerang;
-               },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS && (HasNightStart || CanLeaveForest || CanPlay(SunsSong)) &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (HasNightStart || CanLeaveForest || CanPlay(SunsSong)) && HookshotOrBoomerang;
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (HasNightStart || CanLeaveForest || CanPlay(SunsSong)) &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot04;ShareData=AAEK09n@?D9IUvKUQg+cV]4e!RROmfUuv23UtqX@Vb~!F9GH7VUJYak9uT={+^
             { KOKIRI_FOREST,
               "On ground behind shop.",
@@ -119,12 +123,15 @@ void GsTable_Init_LostWoods() {
                   { -2, 20, 7 },
                   { 0, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           (HasBottle || (FaroresWind && FaroresWindAnywhere)) && (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 (HasBottle || (FaroresWind && FaroresWindAnywhere)) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot04;ShareData=AC_a[8:WU3Tt|P9Uvkvc=CPu!5)-;fUpSlw8npraV5~@/9woW+7$Bp-8)wf)V[
             { KOKIRI_FOREST,
               "In Kokiri Sword maze, in alcove before chest.",
@@ -146,13 +153,15 @@ void GsTable_Init_LostWoods() {
             KOKIRI_FOREST,
             GsScene{ 0x55 },
             Room{ 0 },
-            { [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
-              /*Glitched*/
-              [] {
-                  return IsAdult && CanGetNightTimeGS &&
-                         (CanDoGlitch(GlitchType::HammerSlide, GlitchDifficulty::INTERMEDIATE) ||
-                          CanDoGlitch(GlitchType::HoverBoost, GlitchDifficulty::INTERMEDIATE));
-              } },
+            {
+                .glitchless = [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
+                .glitched =
+                    [] {
+                        return IsAdult && CanGetNightTimeGS &&
+                               (CanDoGlitch(GlitchType::HammerSlide, GlitchDifficulty::INTERMEDIATE) ||
+                                CanDoGlitch(GlitchType::HoverBoost, GlitchDifficulty::INTERMEDIATE));
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot04;ShareData=AGl$PUhD(tT/BDl9jf,oWLcPVQ@=U,Ubcz/T;of@V-&odUV0kZ87v0-UmN=L+5
@@ -187,13 +196,15 @@ void GsTable_Init_LostWoods() {
                   { -52, 326, 1287 },
                   { 0, 8000, 4000 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           (CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::INTERMEDIATE) ||
-                            CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 (CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::INTERMEDIATE) ||
+                                  CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot04;ShareData=AVNZ^UMQZ194HW^9lo~jWR)HoRE9b)UehYq96K2xVjC,YUlbBjT|wYmT{4!C+^
             { KF_OUTSIDE_DEKU_TREE,
               "On the underside of Deku Tree's nose.",
@@ -227,18 +238,21 @@ void GsTable_Init_LostWoods() {
                   { -1143, -12, 1220 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return IsChild && CanGetNightTimeGS &&
-                          (HookshotOrBoomerang ||
-                           ((CanJumpslash || CanUseProjectile || CanUse(DINS_FIRE)) && CanUse(HOVER_BOOTS)));
-               },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           (CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::NOVICE) ||
-                            (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
-                             (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE))));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (HookshotOrBoomerang ||
+                                  ((CanJumpslash || CanUseProjectile || CanUse(DINS_FIRE)) && CanUse(HOVER_BOOTS)));
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::NOVICE) ||
+                                  (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
+                                   (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE))));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot10;ShareData=AR@C89bDJ+UvS[M9irQHV}eH=RK*KrUpBwiUp6Yn+P|}GUqJqNT;]jJ9el;eVt
             { THE_LOST_WOODS,
               "In grass behind ocarina memory game.",
@@ -274,12 +288,14 @@ void GsTable_Init_LostWoods() {
                   { -1200, -245, 1605 },
                   { 0, 0, -32768 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
         });
 
     gsTable[LW_GS_BEAN_PATCH_NEAR_THEATER] = new GoldSkulltulaData( //
@@ -347,17 +363,21 @@ void GsTable_Init_LostWoods() {
             LW_BEYOND_MIDO,
             GsScene{ 0x5B },
             Room{ 6 },
-            { [] {
-                 return IsAdult && CanGetNightTimeGS && CanAdultAttack &&
-                        (CanPlantBean(LW_BEYOND_MIDO) ||
-                         (LogicLostWoodsGSBean && CanUse(HOOKSHOT) &&
-                          (CanUse(LONGSHOT) || CanUse(BOW) || CanUse(SLINGSHOT) || HasBombchus || CanUse(DINS_FIRE))));
-             },
-              /*Glitched*/
-              [] {
-                  return IsAdult && CanGetNightTimeGS &&
-                         CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-              } },
+            {
+                .glitchless =
+                    [] {
+                        return IsAdult && CanGetNightTimeGS && CanAdultAttack &&
+                               (CanPlantBean(LW_BEYOND_MIDO) ||
+                                (LogicLostWoodsGSBean && CanUse(HOOKSHOT) &&
+                                 (CanUse(LONGSHOT) || CanUse(BOW) || CanUse(SLINGSHOT) || HasBombchus ||
+                                  CanUse(DINS_FIRE))));
+                    },
+                .glitched =
+                    [] {
+                        return IsAdult && CanGetNightTimeGS &&
+                               CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot10;ShareData=AM=~@9Bh1mUqsUQ9yuJ^V=9BmQ=:X/Up5;kUgeZaVv,vqUvBN0T]ETu8:Bts+^
@@ -369,15 +389,18 @@ void GsTable_Init_LostWoods() {
                   { 245, 157, -1725 },
                   { 3000, 0, 0 },
               },
-              { [] {
-                   return IsAdult && CanGetNightTimeGS &&
-                          (HookshotOrBoomerang || (CanPlantBean(LW_BEYOND_MIDO) && CanAdultAttack));
-               },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 (HookshotOrBoomerang || (CanPlantBean(LW_BEYOND_MIDO) && CanAdultAttack));
+                      },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
             // https://noclip.website/#oot3d/spot10;ShareData=ACzp?9SMY,UCpl}941h;WI7j!Q,XqyUrx!$UQWkRV1;7sUiRoGT(ovy9Z~AB+^
             { LW_BEYOND_MIDO,
               "Other side of upper part by original location.",
@@ -399,12 +422,14 @@ void GsTable_Init_LostWoods() {
                   { 1345, 50, -21 },
                   { 0, 0, 16384 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanUse(HOOKSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(HOOKSHOT); },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot10;ShareData=ALDKeUsSAu9G$G}UC:p$=IB-g6bZ?MUn;bTUvFqqVpg$/9zC^+9L[XYUY@cPV[
             { THE_LOST_WOODS,
               "On top of tree closest to bridge, Business Scrub's side.",
@@ -460,17 +485,20 @@ void GsTable_Init_LostWoods() {
                   { 350, -215, -77 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return IsAdult && CanGetNightTimeGS && CanPassEnemy(86, 2, 0, 11) &&
-                          (HookshotOrBoomerang ||
-                           ((CanUse(BOW) && CanUse(SLINGSHOT) && (CanUse(IRON_BOOTS) || SilverScale))));
-               },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS && CanPassEnemy(86, 2, 0, 11) &&
-                           CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) &&
-                           (CanUse(IRON_BOOTS) || SilverScale);
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS && CanPassEnemy(86, 2, 0, 11) &&
+                                 (HookshotOrBoomerang ||
+                                  ((CanUse(BOW) && CanUse(SLINGSHOT) && (CanUse(IRON_BOOTS) || SilverScale))));
+                      },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS && CanPassEnemy(86, 2, 0, 11) &&
+                                 CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) &&
+                                 (CanUse(IRON_BOOTS) || SilverScale);
+                      },
+              } },
             // https://noclip.website/#oot3d/spot05;ShareData=AS6j7Uh55x9bCbQUFDAMV,ft86d]JwUYhu~URY~7V[$mF9ajIu9gy$nUZTbH=a
             { SACRED_FOREST_MEADOW,
               "On Saria's stump.",
@@ -500,11 +528,13 @@ void GsTable_Init_LostWoods() {
                   { 372, 680, -3217 },
                   { 0, 0, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
         });
 }

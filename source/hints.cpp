@@ -7,6 +7,7 @@
 #include "hints.hpp"
 #include "item_location.hpp"
 #include "item_pool.hpp"
+#include "location_access.hpp"
 #include "logic.hpp"
 #include "message_utils.hpp"
 #include "random.hpp"

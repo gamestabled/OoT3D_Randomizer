@@ -42,13 +42,15 @@ void GsTable_Init_DeathMountain() {
                   { -1580, 1400, -211 },
                   { 16384, -13500, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && (CanUseProjectile || CanUse(DINS_FIRE)); },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
-                            CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && (CanUseProjectile || CanUse(DINS_FIRE)); },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
+                                  CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot16;ShareData=AY3bRUn~E$Sl=kVS(vqn=OVGC6;q{oUqxU{9Tc7SV]4J97{G/4T)+fWUYuy;V[
             { DEATH_MOUNTAIN_TRAIL,
               "On wooden pole before rocks to summit.",
@@ -68,12 +70,14 @@ void GsTable_Init_DeathMountain() {
             DEATH_MOUNTAIN_TRAIL,
             GsScene{ 0x60 },
             Room{ 0 },
-            { [] {
-                 return CanBlastOrSmash || (IsChild && CanDetonateAnyEnemy(96, 0, 0, { 10, 11 })) ||
-                        (IsAdult && CanDetonateEnemy(96, 2, 0, 6));
-             },
-              /*Glitched*/
-              [] { return (CanUse(STICKS) && CanDoGlitch(GlitchType::QPA, GlitchDifficulty::ADVANCED)); } },
+            {
+                .glitchless =
+                    [] {
+                        return CanBlastOrSmash || (IsChild && CanDetonateAnyEnemy(96, 0, 0, { 10, 11 })) ||
+                               (IsAdult && CanDetonateEnemy(96, 2, 0, 6));
+                    },
+                .glitched = [] { return (CanUse(STICKS) && CanDoGlitch(GlitchType::QPA, GlitchDifficulty::ADVANCED)); },
+            },
         },
         {
             // https://noclip.website/#oot3d/kakusiana;ShareData=AKl=VUaxXlTZ/!QTetn3WRWFBRJZgJUWDq;93~;JVTTRH8*b//UsTu=Ub|0d+5
@@ -87,12 +91,14 @@ void GsTable_Init_DeathMountain() {
                   { 2400, 150, -590 },
                   { 16384, 0, 0 },
               },
-              { [] { return HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
             // https://noclip.website/#oot3d/spot16;ShareData=Aa@bAUE|_-ULJ:bUk;/7+};^9Q[L,{Us[D[9G|ErV@t-r9kDXXT4goKURk|2+d
             { DEATH_MOUNTAIN_TRAIL,
               "In the other wall recess that has a chest, up on wall.",
@@ -102,11 +108,13 @@ void GsTable_Init_DeathMountain() {
                   { -675, 1590, -130 },
                   { 24576, 12000, 0 },
               },
-              { [] { return CanBlastOrSmash && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return CanBlastOrSmash && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return CanBlastOrSmash && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return CanBlastOrSmash && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
         });
 
     gsTable[DMT_GS_ABOVE_DODONGOS_CAVERN] = new GoldSkulltulaData( //
@@ -116,13 +124,15 @@ void GsTable_Init_DeathMountain() {
             DEATH_MOUNTAIN_TRAIL,
             GsScene{ 0x60 },
             Room{ 0 },
-            { [] { return IsAdult && CanGetNightTimeGS && CanUse(MEGATON_HAMMER); },
-              /*Glitched*/
-              [] {
-                  return IsAdult && CanGetNightTimeGS && CanUse(STICKS) &&
-                         ((CanTakeDamageTwice && CanDoGlitch(GlitchType::QPA, GlitchDifficulty::NOVICE)) ||
-                          CanDoGlitch(GlitchType::QPA, GlitchDifficulty::ADVANCED));
-              } },
+            {
+                .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(MEGATON_HAMMER); },
+                .glitched =
+                    [] {
+                        return IsAdult && CanGetNightTimeGS && CanUse(STICKS) &&
+                               ((CanTakeDamageTwice && CanDoGlitch(GlitchType::QPA, GlitchDifficulty::NOVICE)) ||
+                                CanDoGlitch(GlitchType::QPA, GlitchDifficulty::ADVANCED));
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot16;ShareData=AP@82UV],48f,b[9Fvu:+;P;$6,nB~UsAuu9Iu17WH!FVT29iEUSp7?Ulom-+^
@@ -134,12 +144,14 @@ void GsTable_Init_DeathMountain() {
                   { -410, 1350, -1900 },
                   { 16384, 0, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot16;ShareData=Aar7v9XDA2UMnOu91(/=+6zB}5{|&HUv(4SUSxQ0WLF{SUs+O]T0F{c9V(LW+5
             { DEATH_MOUNTAIN_TRAIL,
               "High on wall on other side of ravine near Goron City entrance.",
@@ -149,12 +161,14 @@ void GsTable_Init_DeathMountain() {
                   { 70, 1850, -320 },
                   { 16384, -19000, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot16;ShareData=AXb|LT)fA;UP=c{UblB;=EoZv56HdrUjmj39fov*WM@f&935~;T2D^wUKEnw+^
             { DEATH_MOUNTAIN_TRAIL,
               "Opposite wall you see when throwing the bomb flower as child.",
@@ -199,12 +213,14 @@ void GsTable_Init_DeathMountain() {
                   { 945, 2900, -3790 },
                   { 0, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
             // https://noclip.website/#oot3d/spot16;ShareData=AOY{,90|kG8&N&@UH-Z8=EX_JRzdVJUd!uMT|z&KV}99]9ZOD8UO2H:91W+i+^
             { DEATH_MOUNTAIN_SUMMIT,
               "On left ledge at the start where the falling rocks appear.",
@@ -214,12 +230,14 @@ void GsTable_Init_DeathMountain() {
                   { -660, 1850, -1580 },
                   { -5000, 4000, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
             // https://noclip.website/#oot3d/spot16;ShareData=AUPJoUWD3K9bZ|N96)CE+!*Ib6gLrHUcqYz9PcdgWW3W8UV$K,T5MuhUEdn/=a
             { DEATH_MOUNTAIN_SUMMIT,
               "On right wall at the end of the falling rocks wall.",
@@ -229,12 +247,14 @@ void GsTable_Init_DeathMountain() {
                   { 245, 2390, -3155 },
                   { 12000, -4000, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
         });
 
     gsTable[DMC_GS_BEAN_PATCH] = new GoldSkulltulaData( //
@@ -272,14 +292,17 @@ void GsTable_Init_DeathMountain() {
                   { 640, 1140, 30 },
                   { -2000, 2000, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(48) &&
-                           ((CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
-                             (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE))) ||
-                            CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::ADVANCED));
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(48) &&
+                                 ((CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
+                                   (HasBombchus &&
+                                    CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE))) ||
+                                  CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::ADVANCED));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot17;ShareData=AMAY{Ui(A08@wh4T(&2[VJ6A{RUHgEUjtb/UQ/7!V|Lqh9Pju,9F?mjUY+,p+5
             { DMC_CENTRAL_LOCAL,
               "On left pillar by silver boulders to Fire Temple.",
@@ -311,12 +334,15 @@ void GsTable_Init_DeathMountain() {
                   { -505, 1145, 1075 },
                   { 0, 0, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(16, 24) && CanBlastOrSmash; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(-1, 24) && CanUse(STICKS) &&
-                           CanDoGlitch(GlitchType::QPA, GlitchDifficulty::ADVANCED);
-                } } },
+              {
+                  .glitchless =
+                      [] { return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(16, 24) && CanBlastOrSmash; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(-1, 24) && CanUse(STICKS) &&
+                                 CanDoGlitch(GlitchType::QPA, GlitchDifficulty::ADVANCED);
+                      },
+              } },
             // https://noclip.website/#oot3d/spot17;ShareData=AK?tEUbd9z9XTW:Uoz2[=U/t~Qw8W8UmeMxUU|fqWO3(I978]E9I=$aUSLi&V[
             { DMC_LADDER_AREA_NEARBY,
               "Down by business scrub, left on ledge by hammer boulder.",
@@ -326,17 +352,20 @@ void GsTable_Init_DeathMountain() {
                   { -1145, 760, 985 },
                   { 16384, 7000, 0 },
               },
-              { [] {
-                   return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(-1, 24) &&
-                          (CanUse(SLINGSHOT) || CanUse(BOW) || CanUse(BOOMERANG) || CanUse(HOOKSHOT) ||
-                           CanUse(DINS_FIRE));
-               },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(-1, 24) &&
-                           (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) ||
-                            CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(-1, 24) &&
+                                 (CanUse(SLINGSHOT) || CanUse(BOW) || CanUse(BOOMERANG) || CanUse(HOOKSHOT) ||
+                                  CanUse(DINS_FIRE));
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS && CanSurviveHeatFor(-1, 24) &&
+                                 (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) ||
+                                  CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot17;ShareData=AOVU49zGSqTg|kqT!!$iWJSVfQHQoBUp$(!9LkEHWD0X:8[*L@9M@vG9wB7*V[
             { DMC_UPPER_LOCAL,
               "On wall in crevice by gossip stone.",
@@ -390,13 +419,15 @@ void GsTable_Init_DeathMountain() {
                   { 100, 15, -35 },
                   { 16384, -13000, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           (HasBoots || HasBottle || (FaroresWind && FaroresWindAnywhere)) &&
-                           (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 (HasBoots || HasBottle || (FaroresWind && FaroresWindAnywhere)) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
         });
 
     gsTable[GC_GS_BOULDER_MAZE] = new GoldSkulltulaData( //
@@ -420,12 +451,14 @@ void GsTable_Init_DeathMountain() {
                   { 90, 125, -1503 },
                   { 14000, 0, 0 },
               },
-              { [] { return IsChild && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsChild &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsChild && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsChild &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot18;ShareData=AY}(O9vUk68-PpK9JLAV+-|0j6ii6VUh!O^9Ic=/WF3sKUG4(;9Wa2o92BL$+^
             { GORON_CITY,
               "On wall by area where Hot-Rodder Goron gives bomb upgrade.",
@@ -437,12 +470,14 @@ void GsTable_Init_DeathMountain() {
                   { -75, 560, -695 },
                   { -16384, 5000, 0 },
               },
-              { [] { return IsChild && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsChild &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsChild && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsChild &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot18;ShareData=AJ~pwUW/chTBRIA8V@{1V|Mn=5{=I8Up;DnUg$yaWO32;TG=oT9ztg[UYQ*K+5
             { GORON_CITY,
               "In lava, hiding inside Song of Time block closest to central Goron City.",

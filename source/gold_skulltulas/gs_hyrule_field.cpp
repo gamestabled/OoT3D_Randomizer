@@ -12,13 +12,15 @@ void GsTable_Init_HyruleField() {
             HF_COW_GROTTO,
             GsScene{ 0x3E },
             Room{ 4 },
-            { [] { return HasFireSource && HookshotOrBoomerang; },
-              /*Glitched*/
-              [] {
-                  return (CanUse(STICKS) && Bombs && CanSurviveDamage &&
-                          CanDoGlitch(GlitchType::QPA, GlitchDifficulty::NOVICE)) &&
-                         HookshotOrBoomerang;
-              } },
+            {
+                .glitchless = [] { return HasFireSource && HookshotOrBoomerang; },
+                .glitched =
+                    [] {
+                        return (CanUse(STICKS) && Bombs && CanSurviveDamage &&
+                                CanDoGlitch(GlitchType::QPA, GlitchDifficulty::NOVICE)) &&
+                               HookshotOrBoomerang;
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot00;ShareData=Aar+dT(kb&8?M?IUrCl!=j/;nRQ$5VUt=DfT+GZm+;5F|9vatd8ReooT4-DUV[
@@ -32,12 +34,14 @@ void GsTable_Init_HyruleField() {
                   { -5875, -250, 820 },
                   { 16384, 16384, 0 },
               },
-              { [] { return CanGetNightTimeGS && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return CanGetNightTimeGS &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless = [] { return CanGetNightTimeGS && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return CanGetNightTimeGS &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot00;ShareData=AUb}kT|H0BT}R}89u3yE=cB&nREu|iUsm?&ULb5cV66q{UY)+W9R*=nT}(laWP
             { HYRULE_FIELD,
               "On the top end of west stone wall that goes out from Lon Lon Ranch.",
@@ -114,15 +118,18 @@ void GsTable_Init_HyruleField() {
                   { 1935, -160, 820 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return CanUse(SLINGSHOT) || CanUse(BOOMERANG) || CanUse(BOW) || CanUse(HOOKSHOT) ||
-                          CanUse(DINS_FIRE);
-               },
-                /*Glitched*/
-                [] {
-                    return CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
-                           CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return CanUse(SLINGSHOT) || CanUse(BOOMERANG) || CanUse(BOW) || CanUse(HOOKSHOT) ||
+                                 CanUse(DINS_FIRE);
+                      },
+                  .glitched =
+                      [] {
+                          return CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
+                                 CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
+                      },
+              } },
         });
 
     gsTable[LLR_GS_BACK_WALL] = new GoldSkulltulaData( //
@@ -132,12 +139,14 @@ void GsTable_Init_HyruleField() {
             LON_LON_RANCH,
             GsScene{ 0x63 },
             Room{ 0 },
-            { [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
-              /*Glitched*/
-              [] {
-                  return IsChild && CanGetNightTimeGS &&
-                         CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-              } },
+            {
+                .glitchless = [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
+                .glitched =
+                    [] {
+                        return IsChild && CanGetNightTimeGS &&
+                               CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot20;ShareData=AHn)a95d3PS-;Xc8gn$yV(O+RRe(Z,UldSTUI!84V4*0rTVPLFUBi819g{4W+C
@@ -200,13 +209,15 @@ void GsTable_Init_HyruleField() {
                   { 740, 157, 250 },
                   { 2000, 0, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
         });
 
     gsTable[LLR_GS_HOUSE_WINDOW] = new GoldSkulltulaData( //
@@ -336,12 +347,14 @@ void GsTable_Init_HyruleField() {
                   { -815, -1255, 3960 },
                   { -16384, 0, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
         });
 
     gsTable[LH_GS_SMALL_ISLAND] = new GoldSkulltulaData( //
@@ -427,19 +440,21 @@ void GsTable_Init_HyruleField() {
             LH_LAB,
             GsScene{ 0x38 },
             Room{ 0 },
-            { [] { return CanUse(IRON_BOOTS) && CanUse(HOOKSHOT) && CanBonk; },
-              /*Glitched*/
-              [] {
-                  return (CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) && HasBombchus &&
-                          (HasBottle || (IsAdult && (HasBoots || ClaimCheck)) || (IsChild && WeirdEgg)) &&
-                          (CanDoGlitch(GlitchType::TripleSlashClip, GlitchDifficulty::ADVANCED) ||
-                           ((Bugs || Fish) && CanUse(HOVER_BOOTS) &&
-                            CanDoGlitch(GlitchType::CutsceneDive, GlitchDifficulty::INTERMEDIATE)) ||
-                           (CanUse(FARORES_WIND) && CanUse(NAYRUS_LOVE) &&
-                            CanDoGlitch(GlitchType::CutsceneDive, GlitchDifficulty::NOVICE)) ||
-                           ProgressiveScale >= 2 || CanUse(IRON_BOOTS))) ||
-                         (CanUse(IRON_BOOTS) && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE));
-              } },
+            {
+                .glitchless = [] { return CanUse(IRON_BOOTS) && CanUse(HOOKSHOT) && CanBonk; },
+                .glitched =
+                    [] {
+                        return (CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) && HasBombchus &&
+                                (HasBottle || (IsAdult && (HasBoots || ClaimCheck)) || (IsChild && WeirdEgg)) &&
+                                (CanDoGlitch(GlitchType::TripleSlashClip, GlitchDifficulty::ADVANCED) ||
+                                 ((Bugs || Fish) && CanUse(HOVER_BOOTS) &&
+                                  CanDoGlitch(GlitchType::CutsceneDive, GlitchDifficulty::INTERMEDIATE)) ||
+                                 (CanUse(FARORES_WIND) && CanUse(NAYRUS_LOVE) &&
+                                  CanDoGlitch(GlitchType::CutsceneDive, GlitchDifficulty::NOVICE)) ||
+                                 ProgressiveScale >= 2 || CanUse(IRON_BOOTS))) ||
+                               (CanUse(IRON_BOOTS) && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE));
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/hylia_labo;ShareData=ATiXS8udDR8(vBBUraQV+v-k=5-bj0UrTFQT3CSm+&4g-9nhxdTNpW:8zB8x+5
@@ -451,12 +466,14 @@ void GsTable_Init_HyruleField() {
                   { -260, -335, -120 },
                   { -2000, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanUse(IRON_BOOTS) && CanSurviveUnderwaterFor(16) &&
-                           CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE);
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanUse(IRON_BOOTS) && CanSurviveUnderwaterFor(16) &&
+                                 CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE);
+                      },
+              } },
             // https://noclip.website/#oot3d/turibori;ShareData=ACqN3UFMsI9ZYaMUweleV3fZOQ!QfOUpRw}UKf/n+tUKh9r)})9eF&KUK[xmVS
             { LH_FISHING_HOLE,
               "Bottom center of pond.",
@@ -468,13 +485,15 @@ void GsTable_Init_HyruleField() {
                   { 0, -160, 0 },
                   { 0, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return CanGetNightTimeGS && (CanUse(IRON_BOOTS) || CanUse(HOVER_BOOTS)) &&
-                           CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           ((IsAdult && CanUse(DINS_FIRE)) || HasBombchus);
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return CanGetNightTimeGS && (CanUse(IRON_BOOTS) || CanUse(HOVER_BOOTS)) &&
+                                 CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 ((IsAdult && CanUse(DINS_FIRE)) || HasBombchus);
+                      },
+              } },
         });
 
     gsTable[LH_GS_TREE] = new GoldSkulltulaData( //
@@ -484,13 +503,15 @@ void GsTable_Init_HyruleField() {
             LAKE_HYLIA,
             GsScene{ 0x57 },
             Room{ 0 },
-            { [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
-              /*Glitched*/
-              [] {
-                  return IsAdult && CanGetNightTimeGS &&
-                         (CanDoGlitch(GlitchType::HookshotJump_Bonk, GlitchDifficulty::INTERMEDIATE) ||
-                          CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::NOVICE));
-              } },
+            {
+                .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                .glitched =
+                    [] {
+                        return IsAdult && CanGetNightTimeGS &&
+                               (CanDoGlitch(GlitchType::HookshotJump_Bonk, GlitchDifficulty::INTERMEDIATE) ||
+                                CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::NOVICE));
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot06;ShareData=AE&|HUbUQE9N6VnUD7)r=n(P-6zaI:Ur,JHUlX/e+*4-R9cLCV96Y|1T)g,ZWP
@@ -502,15 +523,18 @@ void GsTable_Init_HyruleField() {
                   { -2670, -474, 3637 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return IsAdult && CanGetNightTimeGS && (CanUse(SCARECROW) || CanPlantBean(LAKE_HYLIA)) &&
-                          CanUse(HOOKSHOT);
-               },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) && CanUse(HOOKSHOT);
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS && (CanUse(SCARECROW) || CanPlantBean(LAKE_HYLIA)) &&
+                                 CanUse(HOOKSHOT);
+                      },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) && CanUse(HOOKSHOT);
+                      },
+              } },
             // https://noclip.website/#oot3d/spot06;ShareData=AIO$+Uq=KgT{k,@UZl5]=l_1L6X!cWUfgmG9fDnI=E_jC9tlUVT/C1AUQ1+bWP
             { LAKE_HYLIA,
               "On wall behind waterfall from Gerudo Valley.",

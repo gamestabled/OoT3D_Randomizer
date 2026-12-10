@@ -52,15 +52,18 @@ void GsTable_Init_ForestTemple() {
                   { 1512, 83, -2895 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return CanUse(SLINGSHOT) || CanUse(BOW) || CanUse(HOOKSHOT) ||
-                          Here(FOREST_TEMPLE_FALLING_ROOM, [] { return CanUse(DINS_FIRE); });
-               },
-                /*Glitched*/
-                [] {
-                    return (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) ||
-                           CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return CanUse(SLINGSHOT) || CanUse(BOW) || CanUse(HOOKSHOT) ||
+                                 Here(FOREST_TEMPLE_FALLING_ROOM, [] { return CanUse(DINS_FIRE); });
+                      },
+                  .glitched =
+                      [] {
+                          return (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) ||
+                                 CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
+                      },
+              } },
             // https://noclip.website/#oot3d/bmori1;ShareData=AL3O{UZqYlT/:hR9J8v{WM^A!RAs^MUrNWwT^jcVWN2f^UUW_e9ES9=Ulsk&=a
             { FOREST_TEMPLE_NE_OUTDOORS_LOWER,
               "On wall by door to falling platform room.",
@@ -90,15 +93,18 @@ void GsTable_Init_ForestTemple() {
             FOREST_TEMPLE_FIRST_ROOM,
             GsScene{ 0x3 },
             Room{ 0 },
-            { [] {
-                 return (IsAdult && Bombs) || CanUse(BOW) || CanUse(HOOKSHOT) || CanUse(BOOMERANG) ||
-                        CanUse(SLINGSHOT) || HasBombchus || CanUse(DINS_FIRE);
-             },
-              /*Glitched*/
-              [] {
-                  return (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) ||
-                         CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
-              } },
+            {
+                .glitchless =
+                    [] {
+                        return (IsAdult && Bombs) || CanUse(BOW) || CanUse(HOOKSHOT) || CanUse(BOOMERANG) ||
+                               CanUse(SLINGSHOT) || HasBombchus || CanUse(DINS_FIRE);
+                    },
+                .glitched =
+                    [] {
+                        return (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) ||
+                               CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/bmori1;ShareData=AJCgYUg:hA8ZW4~T_QGjV5A!k6K93!Ubk;CT;d@+WK}&a8=g688;1J~UW!I;Vt
@@ -110,16 +116,19 @@ void GsTable_Init_ForestTemple() {
                   { 115, 858, 140 },
                   { 16384, 0, 0 },
               },
-              { [] {
-                   return CanJumpslash || HookshotOrBoomerang ||
-                          ((CanUseProjectile || CanUse(DINS_FIRE)) && CanUse(HOVER_BOOTS));
-               },
-                /*Glitched*/
-                [] {
-                    return (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
-                            CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE)) ||
-                           CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return CanJumpslash || HookshotOrBoomerang ||
+                                 ((CanUseProjectile || CanUse(DINS_FIRE)) && CanUse(HOVER_BOOTS));
+                      },
+                  .glitched =
+                      [] {
+                          return (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
+                                  CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE)) ||
+                                 CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
             // https://noclip.website/#oot3d/bmori1;ShareData=AQ?**9q&~$8+|6)TmmkGV1Z!nRT=eQUWj_)UCsiGV[BQ(8&z4pUL^LH9kqe]Vt
             { FOREST_TEMPLE_FIRST_ROOM,
               "Hidden behind some leaves behind the right tree.",
@@ -174,15 +183,18 @@ void GsTable_Init_ForestTemple() {
                   { -1214, 135, -2478 },
                   { 0, 4000, 16384 },
               },
-              { [] {
-                   return CanUse(BOW) || CanUse(HOOKSHOT) || CanUse(SLINGSHOT) || CanUse(BOOMERANG) ||
-                          CanUse(DINS_FIRE);
-               },
-                /*Glitched*/
-                [] {
-                    return (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) ||
-                           CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return CanUse(BOW) || CanUse(HOOKSHOT) || CanUse(SLINGSHOT) || CanUse(BOOMERANG) ||
+                                 CanUse(DINS_FIRE);
+                      },
+                  .glitched =
+                      [] {
+                          return (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) ||
+                                 CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
+                      },
+              } },
             // https://noclip.website/#oot3d/bmori1;ShareData=AI]z07-rL,T9=X5Uj4~D=Bl{KRMT:oUX|U]9AnS8WO$TY96ESZ6$vy;7sMI5=a
             { FOREST_TEMPLE_NW_OUTDOORS_UPPER,
               "Upper ledge, in alcove guarded by Big Deku Baba.",
@@ -203,14 +215,16 @@ void GsTable_Init_ForestTemple() {
                   { -305, 1500, -2800 },
                   { 0, 0, 16384 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::INTERMEDIATE) &&
-                           (CanUse(BOW) || CanUse(SLINGSHOT) ||
-                            CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
-                            (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)));
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::INTERMEDIATE) &&
+                                 (CanUse(BOW) || CanUse(SLINGSHOT) ||
+                                  CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE) ||
+                                  (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)));
+                      },
+              } },
         });
 
     gsTable[FOREST_TEMPLE_GS_LOBBY] = new GoldSkulltulaData( //
@@ -220,9 +234,10 @@ void GsTable_Init_ForestTemple() {
             FOREST_TEMPLE_LOBBY,
             GsScene{ 0x3 },
             Room{ 2 },
-            { [] { return HookshotOrBoomerang; },
-              /*Glitched*/
-              [] { return HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE); } },
+            {
+                .glitchless = [] { return HookshotOrBoomerang; },
+                .glitched = [] { return HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE); },
+            },
         },
         {
             // https://noclip.website/#oot3d/bmori1;ShareData=AGK[e8GdaB90Q$oUX7~GWI9*yRW90&Uv/h-Urx99WOe@T910RMS{SY27|D9m+^
@@ -257,12 +272,15 @@ void GsTable_Init_ForestTemple() {
                   { 117, 313, -2280 },
                   { 0, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return (IsAdult && GlitchForestBKSkip && (CanUse(HOOKSHOT) || CanUse(BOW) || CanUse(SLINGSHOT))) ||
-                           CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE);
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return (IsAdult && GlitchForestBKSkip &&
+                                  (CanUse(HOOKSHOT) || CanUse(BOW) || CanUse(SLINGSHOT))) ||
+                                 CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE);
+                      },
+              } },
         });
 
     gsTable[FOREST_TEMPLE_GS_BASEMENT] = new GoldSkulltulaData( //
@@ -272,12 +290,14 @@ void GsTable_Init_ForestTemple() {
             FOREST_TEMPLE_BOSS_REGION,
             GsScene{ 0x3 },
             Room{ 17 },
-            { [] { return HookshotOrBoomerang; },
-              /*Glitched*/
-              [] {
-                  return Bombs && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) &&
-                         CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE);
-              } },
+            {
+                .glitchless = [] { return HookshotOrBoomerang; },
+                .glitched =
+                    [] {
+                        return Bombs && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) &&
+                               CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE);
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/bmori1;ShareData=AZz{aUjQNwS]mV6S&{^[Vl1WVQ)Aw6Usn*x9r~jv=VN1&8Bp]5UpS@AUm}g8=a

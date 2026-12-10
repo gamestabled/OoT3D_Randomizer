@@ -49,20 +49,23 @@ void GsTable_Init_GerudoValley() {
                   { -405, -400, 1450 },
                   { 16384, 16384, 0 },
               },
-              { [] {
-                   return IsChild && CanGetNightTimeGS &&
-                          (HookshotOrBoomerang ||
-                           (ChildCanAccess(GERUDO_VALLEY) && (CanUse(SLINGSHOT) || CanUse(BOW))));
-               },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           ((Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
-                             CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE)) ||
-                            (ChildCanAccess(GERUDO_VALLEY) &&
-                             (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
-                              CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE))));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (HookshotOrBoomerang ||
+                                  (ChildCanAccess(GERUDO_VALLEY) && (CanUse(SLINGSHOT) || CanUse(BOW))));
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 ((Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE) &&
+                                   CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE)) ||
+                                  (ChildCanAccess(GERUDO_VALLEY) &&
+                                   (CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE) ||
+                                    CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE))));
+                      },
+              } },
         });
 
     gsTable[GV_GS_SMALL_BRIDGE] = new GoldSkulltulaData( //
@@ -72,12 +75,14 @@ void GsTable_Init_GerudoValley() {
             GERUDO_VALLEY,
             GsScene{ 0x5A },
             Room{ 0 },
-            { [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
-              /*Glitched*/
-              [] {
-                  return IsChild && CanGetNightTimeGS &&
-                         (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
-              } },
+            {
+                .glitchless = [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
+                .glitched =
+                    [] {
+                        return IsChild && CanGetNightTimeGS &&
+                               (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot09;ShareData=AGP]y8?^Or9K,D&9tp;{VLoGNQ?C,/Unci?9cHskUG}R2Uj+N:87[So8_Nls+5
@@ -99,12 +104,14 @@ void GsTable_Init_GerudoValley() {
                   { -250, -1880, -2695 },
                   { 16384, 0, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
             // https://noclip.website/#oot3d/spot09;ShareData=AW{?(9V-m^8@@GDUkJe0+7RyL6m60IUeBJET,!px+T+h:96-0:Tnrou9WZDQ+5
             { GERUDO_VALLEY,
               "On gate behind the Gerudo in white.",
@@ -138,15 +145,18 @@ void GsTable_Init_GerudoValley() {
                   { 8, 50, 608 },
                   { 16384, 0, 0 },
               },
-              { [] {
-                   return IsAdult &&
-                          ((CanUse(IRON_BOOTS) && CanSurviveUnderwaterFor(8) && CanUse(HOOKSHOT)) || CanUse(LONGSHOT));
-               },
-                /*Glitched*/
-                [] {
-                    return IsAdult && (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsAdult && ((CanUse(IRON_BOOTS) && CanSurviveUnderwaterFor(8) && CanUse(HOOKSHOT)) ||
+                                             CanUse(LONGSHOT));
+                      },
+                  .glitched =
+                      [] {
+                          return IsAdult && (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot09;ShareData=ABF91UWo-uSjv2MS?@[@U=/KPRI*-5UXTJ$9M[^S=hsrm7;B@ZT{imiUr[)rWP
             { GV_LOWER_STREAM,
               "Behind last waterfall, up on the middle of the wall.",
@@ -179,12 +189,14 @@ void GsTable_Init_GerudoValley() {
             GV_FORTRESS_SIDE,
             GsScene{ 0x5A },
             Room{ 0 },
-            { [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
-              /*Glitched*/
-              [] {
-                  return IsAdult && CanGetNightTimeGS &&
-                         CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-              } },
+            {
+                .glitchless = [] { return IsAdult && CanGetNightTimeGS && HookshotOrBoomerang; },
+                .glitched =
+                    [] {
+                        return IsAdult && CanGetNightTimeGS &&
+                               CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot09;ShareData=Aa}SSUtJ*mT)=+B9N[=UWDA~c6hZt~Ud1k(UQw4(V==^yUPTCJ9OB~MUcmX8+^
@@ -196,13 +208,15 @@ void GsTable_Init_GerudoValley() {
                   { 865, 85, -770 },
                   { 0, 0, 2000 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanUse(MEGATON_HAMMER); },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS && CanUse(STICKS) &&
-                           ((CanDoGlitch(GlitchType::QPA, GlitchDifficulty::NOVICE) && CanTakeDamageTwice) ||
-                            CanDoGlitch(GlitchType::QPA, GlitchDifficulty::ADVANCED));
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(MEGATON_HAMMER); },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS && CanUse(STICKS) &&
+                                 ((CanDoGlitch(GlitchType::QPA, GlitchDifficulty::NOVICE) && CanTakeDamageTwice) ||
+                                  CanDoGlitch(GlitchType::QPA, GlitchDifficulty::ADVANCED));
+                      },
+              } },
             // https://noclip.website/#oot3d/tent;ShareData=AG0YXUkH,UUTO_C9i9j++pZ095X&}!UmKymT^F[VV~yLIUbUui9Wbu/Ud=v/Uw
             { GV_CARPENTER_TENT,
               "In the corner furthest away from the camera.",
@@ -214,13 +228,15 @@ void GsTable_Init_GerudoValley() {
                   { 100, 0, -135 },
                   { 0, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           (HasBoots || (FaroresWind && FaroresWindAnywhere) || HasBottle) &&
-                           (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 (HasBoots || (FaroresWind && FaroresWindAnywhere) || HasBottle) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot09;ShareData=AC5pxT*DgQRSYmZ9okNxVv^0*RDuFRUsl&PRJIbz=n]N+UnQ|b5!z(-T{RJ7=a
             { GV_UPPER_STREAM,
               "Bottom right of waterfall, in the corner where you can stand.",
@@ -262,15 +278,17 @@ void GsTable_Init_GerudoValley() {
                   { 2610, 1755, -40 },
                   { 5000, 24576, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS &&
-                           (CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::INTERMEDIATE) ||
-                            (CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::NOVICE) &&
-                             CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE))) &&
-                           CanAdultAttack;
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS &&
+                                 (CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::INTERMEDIATE) ||
+                                  (CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::NOVICE) &&
+                                   CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE))) &&
+                                 CanAdultAttack;
+                      },
+              } },
             // https://noclip.website/#oot3d/spot12;ShareData=AY2]EUl_Tr8Ec({82/J;Wp)p|6Ku1$UY~]u8+BgdWD,g^Tkz{dTuI5RUlVctV[
             { GF_ARCHERY_RANGE,
               "On the opposite target from original location, on the side facing away.",
@@ -366,9 +384,10 @@ void GsTable_Init_GerudoValley() {
             HAUNTED_WASTELAND,
             GsScene{ 0x5E },
             Room{ 0 },
-            { [] { return HookshotOrBoomerang; },
-              /*Glitched*/
-              [] { return CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); } },
+            {
+                .glitchless = [] { return HookshotOrBoomerang; },
+                .glitched   = [] { return CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); },
+            },
         },
         {
             // Carpet not drawn in noclip
@@ -480,15 +499,20 @@ void GsTable_Init_GerudoValley() {
             DESERT_COLOSSUS,
             GsScene{ 0x5C },
             Room{ 0 },
-            { [] {
-                 return IsAdult && CanGetNightTimeGS && CanAdultAttack &&
-                        (CanPlantBean(DESERT_COLOSSUS) || CanUse(LONGSHOT) || (LogicColossusGS && CanUse(HOOKSHOT)));
-             },
-              /*Glitched*/
-              [] {
-                  return IsAdult && CanGetNightTimeGS && CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::EXPERT) &&
-                         CanShield && CanAdultAttack;
-              } },
+            {
+                .glitchless =
+                    [] {
+                        return IsAdult && CanGetNightTimeGS && CanAdultAttack &&
+                               (CanPlantBean(DESERT_COLOSSUS) || CanUse(LONGSHOT) ||
+                                (LogicColossusGS && CanUse(HOOKSHOT)));
+                    },
+                .glitched =
+                    [] {
+                        return IsAdult && CanGetNightTimeGS &&
+                               CanDoGlitch(GlitchType::SeamWalk, GlitchDifficulty::EXPERT) && CanShield &&
+                               CanAdultAttack;
+                    },
+            },
         },
         {
             // https://noclip.website/#oot3d/spot11;ShareData=Aam[PUcs,NTio^o8qHb-=U?p0RTLHgUWa~/Ua)o)V[{]{TiR&09xUY[UuY9,+5
@@ -510,12 +534,14 @@ void GsTable_Init_GerudoValley() {
                   { -1070, 292, -2860 },
                   { 3000, 4000, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS && CanUse(HOVER_BOOTS) &&
-                           CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::ADVANCED);
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && CanGetNightTimeGS && CanUse(LONGSHOT); },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS && CanUse(HOVER_BOOTS) &&
+                                 CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::ADVANCED);
+                      },
+              } },
         });
 
     gsTable[COLOSSUS_GS_TREE] = new GoldSkulltulaData( //
@@ -547,11 +573,14 @@ void GsTable_Init_GerudoValley() {
                   { 320, 465, 1315 },
                   { 0, 0, 0 },
               },
-              { [] { return IsAdult && CanGetNightTimeGS && CanPlantBean(DESERT_COLOSSUS) && CanAdultAttack; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && CanGetNightTimeGS && CanUse(HOVER_BOOTS) &&
-                           CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::ADVANCED);
-                } } },
+              {
+                  .glitchless =
+                      [] { return IsAdult && CanGetNightTimeGS && CanPlantBean(DESERT_COLOSSUS) && CanAdultAttack; },
+                  .glitched =
+                      [] {
+                          return IsAdult && CanGetNightTimeGS && CanUse(HOVER_BOOTS) &&
+                                 CanDoGlitch(GlitchType::HookshotJump_Boots, GlitchDifficulty::ADVANCED);
+                      },
+              } },
         });
 }

@@ -25,12 +25,15 @@ void GsTable_Init_CastleTown() {
                   { 940, 1652, 2225 },
                   { 0, 0, 2000 },
               },
-              { [] {
-                   return IsAdult && (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD) ||
-                                      CanUse(STICKS) || CanUse(MEGATON_HAMMER) || CanUse(DINS_FIRE) || HasExplosives);
-               },
-                /*Glitched*/
-                [] { return IsAdult && CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE); } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsAdult &&
+                                 (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD) ||
+                                  CanUse(STICKS) || CanUse(MEGATON_HAMMER) || CanUse(DINS_FIRE) || HasExplosives);
+                      },
+                  .glitched = [] { return IsAdult && CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE); },
+              } },
             // https://noclip.website/#oot3d/ganon_tou;ShareData=ASux)UZ^tGTKx789Z8wM=UH15Q]EzHUmOj;T:(b{WFH;nUT[x]8((umUr_b2V[
             { GANONS_CASTLE_LEDGE,
               "On bottom of wall, westmost side of the ledge.",
@@ -50,12 +53,14 @@ void GsTable_Init_CastleTown() {
                   { 500, 1830, 80 },
                   { 16384, 6000, 0 },
               },
-              { [] { return IsAdult && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsAdult && (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) &&
-                           CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
-                } } },
+              {
+                  .glitchless = [] { return IsAdult && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsAdult && (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE)) &&
+                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE);
+                      },
+              } },
         });
 
     gsTable[HC_GS_STORMS_GROTTO] = new GoldSkulltulaData( //
@@ -65,9 +70,10 @@ void GsTable_Init_CastleTown() {
             HC_STORMS_GROTTO,
             GsScene{ 0x3E },
             Room{ 8 },
-            { [] { return CanBlastOrSmash && HookshotOrBoomerang; },
-              /*Glitched*/
-              [] { return CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); } },
+            {
+                .glitchless = [] { return CanBlastOrSmash && HookshotOrBoomerang; },
+                .glitched   = [] { return CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); },
+            },
         },
         {
             // https://noclip.website/#oot3d/kakusiana;ShareData=AWtp=959wAT*cLI9mv[xV]stM54_LNUV1|ZT)v2hVaG2)Ut?]BUBnvn9iUK=V[
@@ -111,9 +117,11 @@ void GsTable_Init_CastleTown() {
                   { 1160, 1310, 3192 },
                   { -32768, 0, 0 },
               },
-              { [] { return IsChild && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] { return IsChild && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); } } },
+              {
+                  .glitchless = [] { return IsChild && HookshotOrBoomerang; },
+                  .glitched =
+                      [] { return IsChild && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE); },
+              } },
             // https://noclip.website/#oot3d/spot15;ShareData=AI?Dh9wYQ_T$YP2919I1+$D[?RdW{ZUbjBGT~OB6V]G|KUh6$!T-O1890TK?WP
             { HYRULE_CASTLE_GROUNDS,
               "Up on side of tree near market entrance, reachable from elevated ground.",
@@ -123,12 +131,14 @@ void GsTable_Init_CastleTown() {
                   { -145, 1390, 2960 },
                   { 16384, -24576, 0 },
               },
-              { [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
-                } } },
+              {
+                  .glitchless = [] { return IsChild && CanGetNightTimeGS && HookshotOrBoomerang; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (HasBombchus && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE));
+                      },
+              } },
             // https://noclip.website/#oot3d/spot15;ShareData=Aa(hEUerSz9Q*g?T)Z}9V|3PF59jRJUW[aoUj^&(WCq6m9THi^9dCLoUlbmf+5
             { HYRULE_CASTLE_GROUNDS,
               "On water fence near gardens entrance.",
@@ -144,22 +154,24 @@ void GsTable_Init_CastleTown() {
             // Can become inaccessible if the guards start blocking during day time.
             // TODO: Decide if the garden should always be open or if this should be removed.
             // https://noclip.website/#oot3d/nakaniwa;ShareData=AE$m_9vfZdTi+]mTbqHC+)/!KRcb;wUiU+_9L_kFVFpi?8o,BO9JmZv97ju?+5
-            //{ HC_GARDEN,
-            //  "Under the stone bridge where Zelda stands.",
-            //  GsScene{ 0x4A },
-            //  Room{ 0 },
-            //  GsTimeCondition{ GS_TIME_ALWAYS },
-            //  SettingRequirements{ nullptr },
-            //  PosRot{
-            //      { -430, 64, -10 },
-            //      { -32768, 0, 0 },
-            //  },
-            //  { [] { return IsChild && (CanJumpslash || CanUseProjectile); },
-            //    /*Glitched*/
-            //    [] {
-            //        return IsChild && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-            //               (HasBottle || (FaroresWind && FaroresWindAnywhere)) && CanUse(DINS_FIRE);
-            //    } } },
+            // { HC_GARDEN,
+            //   "Under the stone bridge where Zelda stands.",
+            //   GsScene{ 0x4A },
+            //   Room{ 0 },
+            //   GsTimeCondition{ GS_TIME_ALWAYS },
+            //   SettingRequirements{ nullptr },
+            //   PosRot{
+            //       { -430, 64, -10 },
+            //       { -32768, 0, 0 },
+            //   },
+            //   {
+            //       .glitchless = [] { return IsChild && (CanJumpslash || CanUseProjectile); },
+            //       .glitched =
+            //           [] {
+            //               return IsChild && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+            //                      (HasBottle || (FaroresWind && FaroresWindAnywhere)) && CanUse(DINS_FIRE);
+            //           },
+            //   } },
         });
 
     gsTable[MARKET_GS_GUARD_HOUSE] = new GoldSkulltulaData( //
@@ -183,16 +195,20 @@ void GsTable_Init_CastleTown() {
                   { -350, 160, 170 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return IsChild && CanGetNightTimeGS &&
-                          (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
-               },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           ((FaroresWind && FaroresWindAnywhere) || HasBottle) && (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 ((FaroresWind && FaroresWindAnywhere) || HasBottle) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
             // noclip scene missing
             { MARKET_MAN_IN_GREEN_HOUSE,
               "On middle of bed.",
@@ -216,16 +232,20 @@ void GsTable_Init_CastleTown() {
                   { -135, 0, 1350 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return IsChild && CanGetNightTimeGS &&
-                          (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
-               },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           ((FaroresWind && FaroresWindAnywhere) || HasBottle) && (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 ((FaroresWind && FaroresWindAnywhere) || HasBottle) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
             // https://noclip.website/#oot3d/kakariko_impa;ShareData=AJ|?V9VI0r9RDIjUl$gu+kewuQz{hiUoP+ST{PbjVlP-b937f)T6ccD9TSagVS
             { MARKET_DOG_LADY_HOUSE,
               "On the bright sofa.",
@@ -237,12 +257,15 @@ void GsTable_Init_CastleTown() {
                   { -180, 24, 95 },
                   { 0, 0, 0 },
               },
-              { [] { return false; },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           ((FaroresWind && FaroresWindAnywhere) || HasBottle) && (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless = [] { return false; },
+                  .glitched =
+                      [] {
+                          return IsChild && CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 ((FaroresWind && FaroresWindAnywhere) || HasBottle) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
             // https://noclip.website/#oot3d/shrine_n;ShareData=ARY[cUvn{ZUWWGG9inOZWH&Gu5_])xUhVAWUj|TqVuCpjUf,o;9VGkCUGmsi+^
             { TOT_ENTRANCE,
               "In the leftmost corner of the path.",
@@ -254,16 +277,20 @@ void GsTable_Init_CastleTown() {
                   { 670, 61, -1306 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return IsChild && CanGetNightTimeGS &&
-                          (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
-               },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           ((FaroresWind && FaroresWindAnywhere) || HasBottle) && (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 ((FaroresWind && FaroresWindAnywhere) || HasBottle) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
             // https://noclip.website/#oot3d/market_night;ShareData=AS$Z]95t~YT{KCK97ek,V~5*/QBEWSUVsVeUuZk@V-*?VUjOQ4UGLSy9p$uHVt
             { THE_MARKET,
               "Inside the crate to the right of bazaar door.",
@@ -275,15 +302,19 @@ void GsTable_Init_CastleTown() {
                   { 500, 0, 350 },
                   { 0, 0, 0 },
               },
-              { [] {
-                   return IsChild && CanGetNightTimeGS &&
-                          (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
-               },
-                /*Glitched*/
-                [] {
-                    return IsChild && CanGetNightTimeGS &&
-                           CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
-                           ((FaroresWind && FaroresWindAnywhere) || HasBottle) && (HasExplosives || CanUse(DINS_FIRE));
-                } } },
+              {
+                  .glitchless =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 (CanUse(KOKIRI_SWORD) || CanUse(MASTER_SWORD) || CanUse(BIGGORON_SWORD));
+                      },
+                  .glitched =
+                      [] {
+                          return IsChild && CanGetNightTimeGS &&
+                                 CanDoGlitch(GlitchType::RestrictedItems, GlitchDifficulty::NOVICE) &&
+                                 ((FaroresWind && FaroresWindAnywhere) || HasBottle) &&
+                                 (HasExplosives || CanUse(DINS_FIRE));
+                      },
+              } },
         });
 }

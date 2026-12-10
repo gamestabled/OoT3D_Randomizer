@@ -8,220 +8,265 @@
 using namespace Logic;
 using namespace Settings;
 
+static void AreaTable_Init_JabuJabusBelly_Shared();
+static void AreaTable_Init_JabuJabusBelly_VanillaQuest();
+static void AreaTable_Init_JabuJabusBelly_MasterQuest();
+
 void AreaTable_Init_JabuJabusBelly() {
-    /*--------------------------
-    |    VANILLA/MQ DECIDER    |
-    ---------------------------*/
-    areaTable[JABU_JABUS_BELLY_ENTRYWAY] =
-        Area("Jabu Jabus Belly Entryway", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {}, {},
-             {
-                 // Exits
-                 Entrance(JABU_JABUS_BELLY_BEGINNING, { [] { return Dungeon::JabuJabusBelly.IsVanilla(); } }),
-                 Entrance(JABU_JABUS_BELLY_MQ_BEGINNING, { [] { return Dungeon::JabuJabusBelly.IsMQ(); } }),
-                 Entrance(ZORAS_FOUNTAIN, { [] { return true; } }),
-             });
+    AreaTable_Init_JabuJabusBelly_Shared();
 
-    /*--------------------------
-    |     VANILLA DUNGEON      |
-    ---------------------------*/
     if (Dungeon::JabuJabusBelly.IsVanilla()) {
-        static constexpr auto ForEachEnemy_Beginning = [](auto& enemyCheckFn) {
-            return enemyCheckFn(2, 0, 0, { 0, 1, 4 }) || (CanPassEnemy(2, 0, 0, 4) && enemyCheckFn(2, 0, 0, { 3 }));
-        };
-        areaTable[JABU_JABUS_BELLY_BEGINNING] =
-            Area("Jabu Jabus Belly Beginning", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     EventAccess(&DekuBabaSticks,
-                                 { [] { return DekuBabaSticks || ForEachEnemy_Beginning(CanGetDekuBabaSticks); } }),
-                     EventAccess(&DekuBabaNuts,
-                                 { [] { return DekuBabaNuts || ForEachEnemy_Beginning(CanGetDekuBabaNuts); } }),
-                 },
-                 {},
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_ENTRYWAY, { [] { return true; } }),
-                     Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE,
-                              { [] {
-                                   return CanUseProjectile && CanPassEnemies(2, 0, 0, { 3, 4 });
-                               },
-                                /*Glitched*/
-                                [] {
-                                    return (CanPassEnemies(2, 0, 0, { 3, 4 }) && CanUse(STICKS) && CanTakeDamage &&
-                                            CanDoGlitch(GlitchType::QPA, GlitchDifficulty::EXPERT)) ||
-                                           CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
-                                } }),
-                 });
+        AreaTable_Init_JabuJabusBelly_VanillaQuest();
+    } else {
+        AreaTable_Init_JabuJabusBelly_MasterQuest();
+    }
+}
 
-        areaTable[JABU_JABUS_BELLY_LIFT_MIDDLE] =
-            Area("Jabu Jabus Belly Lift Middle", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     EventAccess(&DekuBabaSticks, { [] { return DekuBabaSticks || CanGetDekuBabaSticks(2, 0, 1); } }),
-                     EventAccess(&DekuBabaNuts, { [] { return DekuBabaNuts || CanGetDekuBabaNuts(2, 0, 1); } }),
-                 },
-                 {},
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_BEGINNING, { [] { return true; } }),
-                     Entrance(JABU_JABUS_BELLY_MAIN_UPPER, { [] { return CanPassEnemy(2, 0, 1, 1); } }),
-                     Entrance(JABU_JABUS_BELLY_LIFT_LOWER, { [] { return CanPassEnemy(2, 0, 1, 1); } }),
-                     Entrance(JABU_JABUS_BELLY_NEAR_BOSS_ROOM,
-                              { [] {
-                                   return HasAccessTo(JABU_JABUS_BELLY_LIFT_UPPER) ||
-                                          (CanPassEnemy(2, 0, 1, 1) && LogicJabuBossGSAdult && IsAdult &&
-                                           CanUse(HOVER_BOOTS));
-                               },
-                                /*Glitched*/
-                                [] {
-                                    return CanPassEnemy(2, 0, 1, 1) &&
-                                           (CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE) ||
-                                            CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::INTERMEDIATE)) &&
-                                           GlitchJabuSwitch &&
-                                           (Fish || Bugs || CanUse(FARORES_WIND) || (IsAdult && ClaimCheck));
-                                } }),
-                 });
+static void AreaTable_Init_JabuJabusBelly_Shared() {
+    areaTable[JABU_JABUS_BELLY_ENTRYWAY] = Area( //
+        "Jabu Jabus Belly Entryway", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .exits{
+                Entrance(JABU_JABUS_BELLY_BEGINNING, { [] { return Dungeon::JabuJabusBelly.IsVanilla(); } }),
+                Entrance(JABU_JABUS_BELLY_MQ_BEGINNING, { [] { return Dungeon::JabuJabusBelly.IsMQ(); } }),
+                Entrance(ZORAS_FOUNTAIN, { [] { return true; } }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_MAIN_UPPER] =
-            Area("Jabu Jabus Belly Main Upper", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     EventAccess(&DekuBabaSticks, { [] { return DekuBabaSticks || CanGetDekuBabaSticks(2, 0, 2); } }),
-                     EventAccess(&DekuBabaNuts, { [] { return DekuBabaNuts || CanGetDekuBabaNuts(2, 0, 2); } }),
-                 },
-                 {},
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE, { [] { return true; } }),
-                     Entrance(JABU_JABUS_BELLY_MAIN_LOWER, { [] { return true; } }),
-                     Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] { return CanPassEnemy(2, 0, 2, 2); } }),
-                     Entrance(JABU_JABUS_BELLY_BIGOCTO_ROOM, { [] {
-                                  return Here(JABU_JABUS_BELLY_GREEN_TENTACLE, [] {
-                                      // Defeating Biri is not really required but it can be difficult to target the
-                                      // tentacle with the Biri around it.
-                                      return CanDefeatEnemies(2, 0, 8) && SoulParasiticTentacle && CanUse(BOOMERANG);
-                                  });
-                              } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_BOSS_ENTRYWAY] = Area( //
+        "Jabu Jabus Belly Boss Entryway", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .exits{
+                Entrance(JABU_JABUS_BELLY_NEAR_BOSS_ROOM, { [] { return Dungeon::JabuJabusBelly.IsVanilla(); } }),
+                Entrance(JABU_JABUS_BELLY_MQ_BOSS_AREA, { [] { return Dungeon::JabuJabusBelly.IsMQ(); } }),
+                Entrance(JABU_JABUS_BELLY_BOSS_ROOM, { [] { return true; } }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_MAIN_LOWER] =
-            Area("Jabu Jabus Belly Main Lower", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     EventAccess(&DekuBabaSticks, { [] { return DekuBabaSticks || CanGetDekuBabaSticks(2, 0, 3); } }),
-                     EventAccess(&DekuBabaNuts, { [] { return DekuBabaNuts || CanGetDekuBabaNuts(2, 0, 3); } }),
-                 },
-                 {
-                     // Locations
-                     LocationAccess(JABU_JABUS_BELLY_GS_LOBBY_BASEMENT_LOWER,
-                                    { [] { return HookshotOrBoomerang; },
-                                      /*Glitched*/
-                                      [] {
-                                          return Bombs &&
-                                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) &&
-                                                 CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE);
-                                      } }),
-                     LocationAccess(JABU_JABUS_BELLY_GS_LOBBY_BASEMENT_UPPER,
-                                    { [] { return HookshotOrBoomerang; },
-                                      /*Glitched*/
-                                      [] {
-                                          return Bombs &&
-                                                 CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) &&
-                                                 CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE);
-                                      } }),
-                 },
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_MAIN_UPPER, { [] { return true; } }),
-                     Entrance(JABU_JABUS_BELLY_SHABOMB_CORRIDOR, { [] {
-                                  return CanPassEnemies(2, 0, 14, { 10, 11, 14, 15 });
-                              } }),
-                     Entrance(JABU_JABUS_BELLY_LOWER_SIDE_ROOM, { [] { return true; } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_BOSS_ROOM] = Area( //
+        "Jabu Jabus Belly Boss Room", "Jabu Jabus Belly", NONE, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&JabuJabusBellyClear, { [] {
+                    return JabuJabusBellyClear || (SoulBarinade && CanUse(BOOMERANG) && CanJumpslash);
+                } }),
+            },
+            .locations{
+                LocationAccess(JABU_JABUS_BELLY_BARINADE_HEART, { [] { return JabuJabusBellyClear; } }),
+                LocationAccess(BARINADE, { [] { return JabuJabusBellyClear; } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_BOSS_ENTRYWAY, { [] { return false; } }),
+            },
+        });
+}
 
-        static constexpr auto ForEachEnemy_ShabomCorridor = [](auto& enemyCheckFn) {
-            return CanPassEnemies(2, 0, 14, { 11, 12, 13, 14, 15 }) && enemyCheckFn(2, 0, 14, {});
-        };
-        areaTable[JABU_JABUS_BELLY_SHABOMB_CORRIDOR] = Area(
-            "Jabu Jabus Belly Shabomb Corridor", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-            {
-                // Events
+static void AreaTable_Init_JabuJabusBelly_VanillaQuest() {
+    static constexpr auto ForEachEnemy_Beginning = [](auto& enemyCheckFn) {
+        return enemyCheckFn(2, 0, 0, { 0, 1, 4 }) || (CanPassEnemy(2, 0, 0, 4) && enemyCheckFn(2, 0, 0, { 3 }));
+    };
+    areaTable[JABU_JABUS_BELLY_BEGINNING] = Area( //
+        "Jabu Jabus Belly Beginning", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&DekuBabaSticks,
+                            { [] { return DekuBabaSticks || ForEachEnemy_Beginning(CanGetDekuBabaSticks); } }),
+                EventAccess(&DekuBabaNuts,
+                            { [] { return DekuBabaNuts || ForEachEnemy_Beginning(CanGetDekuBabaNuts); } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_ENTRYWAY, { [] { return true; } }),
+                Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE,
+                         {
+                             .glitchless =
+                                 [] {
+                                     return CanUseProjectile && CanPassEnemies(2, 0, 0, { 3, 4 });
+                                 },
+                             .glitched =
+                                 [] {
+                                     return (CanPassEnemies(2, 0, 0, { 3, 4 }) && CanUse(STICKS) && CanTakeDamage &&
+                                             CanDoGlitch(GlitchType::QPA, GlitchDifficulty::EXPERT)) ||
+                                            CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
+                                 },
+                         }),
+            },
+        });
+
+    areaTable[JABU_JABUS_BELLY_LIFT_MIDDLE] = Area( //
+        "Jabu Jabus Belly Lift Middle", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&DekuBabaSticks, { [] { return DekuBabaSticks || CanGetDekuBabaSticks(2, 0, 1); } }),
+                EventAccess(&DekuBabaNuts, { [] { return DekuBabaNuts || CanGetDekuBabaNuts(2, 0, 1); } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_BEGINNING, { [] { return true; } }),
+                Entrance(JABU_JABUS_BELLY_MAIN_UPPER, { [] { return CanPassEnemy(2, 0, 1, 1); } }),
+                Entrance(JABU_JABUS_BELLY_LIFT_LOWER, { [] { return CanPassEnemy(2, 0, 1, 1); } }),
+                Entrance(JABU_JABUS_BELLY_NEAR_BOSS_ROOM,
+                         {
+                             .glitchless =
+                                 [] {
+                                     return HasAccessTo(JABU_JABUS_BELLY_LIFT_UPPER) ||
+                                            (CanPassEnemy(2, 0, 1, 1) && LogicJabuBossGSAdult && IsAdult &&
+                                             CanUse(HOVER_BOOTS));
+                                 },
+                             .glitched =
+                                 [] {
+                                     return CanPassEnemy(2, 0, 1, 1) &&
+                                            (CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE) ||
+                                             CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::INTERMEDIATE)) &&
+                                            GlitchJabuSwitch &&
+                                            (Fish || Bugs || CanUse(FARORES_WIND) || (IsAdult && ClaimCheck));
+                                 },
+                         }),
+            },
+        });
+
+    areaTable[JABU_JABUS_BELLY_MAIN_UPPER] = Area( //
+        "Jabu Jabus Belly Main Upper", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&DekuBabaSticks, { [] { return DekuBabaSticks || CanGetDekuBabaSticks(2, 0, 2); } }),
+                EventAccess(&DekuBabaNuts, { [] { return DekuBabaNuts || CanGetDekuBabaNuts(2, 0, 2); } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE, { [] { return true; } }),
+                Entrance(JABU_JABUS_BELLY_MAIN_LOWER, { [] { return true; } }),
+                Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] { return CanPassEnemy(2, 0, 2, 2); } }),
+                Entrance(JABU_JABUS_BELLY_BIGOCTO_ROOM, { [] {
+                             return Here(JABU_JABUS_BELLY_GREEN_TENTACLE, [] {
+                                 // Defeating Biri is not really required but it can be difficult to target the
+                                 // tentacle with the Biri around it.
+                                 return CanDefeatEnemies(2, 0, 8) && SoulParasiticTentacle && CanUse(BOOMERANG);
+                             });
+                         } }),
+            },
+        });
+
+    areaTable[JABU_JABUS_BELLY_MAIN_LOWER] = Area( //
+        "Jabu Jabus Belly Main Lower", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&DekuBabaSticks, { [] { return DekuBabaSticks || CanGetDekuBabaSticks(2, 0, 3); } }),
+                EventAccess(&DekuBabaNuts, { [] { return DekuBabaNuts || CanGetDekuBabaNuts(2, 0, 3); } }),
+            },
+            .locations{
+                LocationAccess(JABU_JABUS_BELLY_GS_LOBBY_BASEMENT_LOWER,
+                               {
+                                   .glitchless = [] { return HookshotOrBoomerang; },
+                                   .glitched =
+                                       [] {
+                                           return Bombs &&
+                                                  CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) &&
+                                                  CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE);
+                                       },
+                               }),
+                LocationAccess(JABU_JABUS_BELLY_GS_LOBBY_BASEMENT_UPPER,
+                               {
+                                   .glitchless = [] { return HookshotOrBoomerang; },
+                                   .glitched =
+                                       [] {
+                                           return Bombs &&
+                                                  CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::INTERMEDIATE) &&
+                                                  CanDoGlitch(GlitchType::ISG, GlitchDifficulty::INTERMEDIATE);
+                                       },
+                               }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_MAIN_UPPER, { [] { return true; } }),
+                Entrance(JABU_JABUS_BELLY_SHABOMB_CORRIDOR, { [] {
+                             return CanPassEnemies(2, 0, 14, { 10, 11, 14, 15 });
+                         } }),
+                Entrance(JABU_JABUS_BELLY_LOWER_SIDE_ROOM, { [] { return true; } }),
+            },
+        });
+
+    static constexpr auto ForEachEnemy_ShabomCorridor = [](auto& enemyCheckFn) {
+        return CanPassEnemies(2, 0, 14, { 11, 12, 13, 14, 15 }) && enemyCheckFn(2, 0, 14, {});
+    };
+    areaTable[JABU_JABUS_BELLY_SHABOMB_CORRIDOR] = Area( //
+        "Jabu Jabus Belly Shabomb Corridor", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
                 EventAccess(&DekuBabaSticks,
                             { [] { return DekuBabaSticks || ForEachEnemy_ShabomCorridor(CanGetDekuBabaSticks); } }),
                 EventAccess(&DekuBabaNuts,
                             { [] { return DekuBabaNuts || ForEachEnemy_ShabomCorridor(CanGetDekuBabaNuts); } }),
                 EventAccess(&FairyPot, { [] { return true; } }),
             },
-            {
-                // Locations
+            .locations{
                 LocationAccess(JABU_JABUS_BELLY_GS_WATER_SWITCH_ROOM, { [] { return true; } }),
             },
-            {
-                // Exits
+            .exits{
                 Entrance(JABU_JABUS_BELLY_MAIN_LOWER, { [] {
                              return CanPassEnemies(2, 0, 14, { 10, 11, 14, 15 });
                          } }),
                 Entrance(JABU_JABUS_BELLY_LIFT_LOWER,
-                         { [] {
-                              return CanPassEnemies(2, 0, 14, { 12, 13, 16 }) && CanUseProjectile;
-                          },
-                           /*Glitched*/
-                           [] {
-                               return CanPassEnemies(2, 0, 14, { 12, 13, 16 }) && CanUse(STICKS) && CanTakeDamage &&
-                                      CanDoGlitch(GlitchType::QPA, GlitchDifficulty::EXPERT);
-                           } }),
-            });
+                         {
+                             .glitchless =
+                                 [] {
+                                     return CanPassEnemies(2, 0, 14, { 12, 13, 16 }) && CanUseProjectile;
+                                 },
+                             .glitched =
+                                 [] {
+                                     return CanPassEnemies(2, 0, 14, { 12, 13, 16 }) && CanUse(STICKS) &&
+                                            CanTakeDamage && CanDoGlitch(GlitchType::QPA, GlitchDifficulty::EXPERT);
+                                 },
+                         }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_LOWER_SIDE_ROOM] =
-            Area("Jabu Jabus Belly Lower Side Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     EventAccess(&FairyPot,
-                                 { [] { return FairyPot || (CanUse(BOOMERANG) || CanUse(HOVER_BOOTS)); },
-                                   /*Glitched*/
-                                   [] {
-                                       return (Bombs && CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE)) ||
-                                              CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::INTERMEDIATE);
-                                   } }),
-                 },
-                 {},
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_MAIN_LOWER, { [] { return true; } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_LOWER_SIDE_ROOM] = Area( //
+        "Jabu Jabus Belly Lower Side Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&FairyPot,
+                            {
+                                .glitchless = [] { return FairyPot || (CanUse(BOOMERANG) || CanUse(HOVER_BOOTS)); },
+                                .glitched =
+                                    [] {
+                                        return (Bombs &&
+                                                CanDoGlitch(GlitchType::BombHover, GlitchDifficulty::NOVICE)) ||
+                                               CanDoGlitch(GlitchType::Megaflip, GlitchDifficulty::INTERMEDIATE);
+                                    },
+                            }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_MAIN_LOWER, { [] { return true; } }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_LIFT_LOWER] =
-            Area("Jabu Jabus Belly Lift Lower", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {},
-                 {
-                     // Locations
-                     LocationAccess(JABU_JABUS_BELLY_DEKU_SCRUB, { [] {
-                                        return (IsChild || CanDive || LogicJabuScrubJumpDive || CanUse(IRON_BOOTS)) &&
-                                               CanStunDeku;
-                                    } }),
-                 },
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_SHABOMB_CORRIDOR, { [] {
-                                  return CanPassEnemies(2, 0, 14, { 12, 13, 16 });
-                              } }),
-                     Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE, { [] { return true; } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_LIFT_LOWER] = Area( //
+        "Jabu Jabus Belly Lift Lower", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .locations{
+                LocationAccess(JABU_JABUS_BELLY_DEKU_SCRUB, { [] {
+                                   return (IsChild || CanDive || LogicJabuScrubJumpDive || CanUse(IRON_BOOTS)) &&
+                                          CanStunDeku;
+                               } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_SHABOMB_CORRIDOR, { [] {
+                             return CanPassEnemies(2, 0, 14, { 12, 13, 16 });
+                         } }),
+                Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE, { [] { return true; } }),
+            },
+        });
 
-        static constexpr auto ForEachEnemy_ForkedCorridor = [](auto& enemyCheckFn) {
-            return CanPassEnemies(2, 0, 7, { 0, 1 }) && enemyCheckFn(2, 0, 7, {});
-        };
-        areaTable[JABU_JABUS_BELLY_FORKED_CORRIDOR] = Area(
-            "Jabu Jabus Belly Forked Corridor", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-            {
-                // Events
+    static constexpr auto ForEachEnemy_ForkedCorridor = [](auto& enemyCheckFn) {
+        return CanPassEnemies(2, 0, 7, { 0, 1 }) && enemyCheckFn(2, 0, 7, {});
+    };
+    areaTable[JABU_JABUS_BELLY_FORKED_CORRIDOR] = Area( //
+        "Jabu Jabus Belly Forked Corridor", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
                 EventAccess(&DekuBabaSticks,
                             { [] { return DekuBabaSticks || ForEachEnemy_ForkedCorridor(CanGetDekuBabaSticks); } }),
                 EventAccess(&DekuBabaNuts,
                             { [] { return DekuBabaNuts || ForEachEnemy_ForkedCorridor(CanGetDekuBabaNuts); } }),
             },
-            {},
-            {
-                // Exits
+            .exits{
                 Entrance(JABU_JABUS_BELLY_MAIN_UPPER, { [] { return true; } }),
                 Entrance(JABU_JABUS_BELLY_BOOMERANG_ROOM, { [] {
                              return CanPassEnemies(2, 0, 7, { 1, 4 });
@@ -244,166 +289,170 @@ void AreaTable_Init_JabuJabusBelly() {
                                         return SoulParasiticTentacle && CanUse(BOOMERANG);
                                     });
                          } }),
-            });
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_BOOMERANG_ROOM] =
-            Area("Jabu Jabus Belly Boomerang Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {},
-                 {
-                     // Locations
-                     LocationAccess(JABU_JABUS_BELLY_BOOMERANG_CHEST, { [] { return CanDefeatEnemies(2, 0, 9); } }),
-                 },
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] { return true; } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_BOOMERANG_ROOM] = Area( //
+        "Jabu Jabus Belly Boomerang Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .locations{
+                LocationAccess(JABU_JABUS_BELLY_BOOMERANG_CHEST, { [] { return CanDefeatEnemies(2, 0, 9); } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] { return true; } }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_MAP_ROOM] =
-            Area("Jabu Jabus Belly Map Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {},
-                 {
-                     // Locations
-                     LocationAccess(JABU_JABUS_BELLY_MAP_CHEST,
-                                    { [] { return SoulParasiticTentacle && CanUse(BOOMERANG); } }),
-                 },
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] { return true; } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_MAP_ROOM] = Area( //
+        "Jabu Jabus Belly Map Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .locations{
+                LocationAccess(JABU_JABUS_BELLY_MAP_CHEST,
+                               { [] { return SoulParasiticTentacle && CanUse(BOOMERANG); } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] { return true; } }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_COMPASS_ROOM] =
-            Area("Jabu Jabus Belly Compass Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {},
-                 {
-                     // Locations
-                     LocationAccess(JABU_JABUS_BELLY_COMPASS_CHEST, { [] { return CanDefeatEnemies(2, 0, 12); } }),
-                 },
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] { return true; } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_COMPASS_ROOM] = Area( //
+        "Jabu Jabus Belly Compass Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .locations{
+                LocationAccess(JABU_JABUS_BELLY_COMPASS_CHEST, { [] { return CanDefeatEnemies(2, 0, 12); } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] { return true; } }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_BLUE_TENTACLE] =
-            Area("Jabu Jabus Belly Blue Tentacle", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {}, {},
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] {
-                                  return Here(JABU_JABUS_BELLY_BLUE_TENTACLE,
-                                              [] { return SoulParasiticTentacle && CanUse(BOOMERANG); });
-                              } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_BLUE_TENTACLE] = Area( //
+        "Jabu Jabus Belly Blue Tentacle", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .exits{
+                Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] {
+                             return Here(JABU_JABUS_BELLY_BLUE_TENTACLE,
+                                         [] { return SoulParasiticTentacle && CanUse(BOOMERANG); });
+                         } }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_GREEN_TENTACLE] =
-            Area("Jabu Jabus Belly Green Tentacle", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {}, {},
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] {
-                                  return Here(JABU_JABUS_BELLY_GREEN_TENTACLE, [] {
-                                      return CanDefeatEnemies(2, 0, 8) && SoulParasiticTentacle && CanUse(BOOMERANG);
-                                  });
-                              } }),
-                 });
+    areaTable[JABU_JABUS_BELLY_GREEN_TENTACLE] = Area( //
+        "Jabu Jabus Belly Green Tentacle", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .exits{
+                Entrance(JABU_JABUS_BELLY_FORKED_CORRIDOR, { [] {
+                             return Here(JABU_JABUS_BELLY_GREEN_TENTACLE, [] {
+                                 return CanDefeatEnemies(2, 0, 8) && SoulParasiticTentacle && CanUse(BOOMERANG);
+                             });
+                         } }),
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_BIGOCTO_ROOM] = Area(
-            "Jabu Jabus Belly Bigocto Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {}, {},
-            {
-                // Exits
+    areaTable[JABU_JABUS_BELLY_BIGOCTO_ROOM] = Area( //
+        "Jabu Jabus Belly Bigocto Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .exits{
                 Entrance(JABU_JABUS_BELLY_MAIN_LOWER, { [] { return true; } }),
                 Entrance(JABU_JABUS_BELLY_ABOVE_BIGOCTO, { [] {
                              return SoulOctorok && Here(JABU_JABUS_BELLY_BIGOCTO_ROOM, [] {
                                         return (CanUse(BOOMERANG) || Nuts) && (CanUse(KOKIRI_SWORD) || CanUse(STICKS));
                                     });
                          } }),
-            });
+            },
+        });
 
-        static constexpr auto ForEachEnemy_AboveBigOcto = [](auto& enemyCheckFn) {
-            return (CanPassEnemies(2, 0, 6, { 0 }) && enemyCheckFn(2, 0, 6, {})) ||
-                   (CanPassEnemies(2, 0, 6) && enemyCheckFn(2, 0, 4, {}));
-        };
-        areaTable[JABU_JABUS_BELLY_ABOVE_BIGOCTO] =
-            Area("Jabu Jabus Belly Above Bigocto", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     EventAccess(&DekuBabaSticks,
-                                 { [] { return DekuBabaSticks || ForEachEnemy_AboveBigOcto(CanGetDekuBabaSticks); } }),
-                     EventAccess(&DekuBabaNuts,
-                                 { [] { return DekuBabaNuts || ForEachEnemy_AboveBigOcto(CanGetDekuBabaNuts); } }),
-                     EventAccess(&FairyPot, { [] { return true; } }),
-                     EventAccess(&NutPot, { [] { return true; } }),
-                 },
-                 {},
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_LIFT_UPPER,
-                              { [] { return CanPassEnemies(2, 0, 6) && CanUse(BOOMERANG); },
-                                /*Glitched*/
-                                [] {
-                                    return CanPassEnemies(2, 0, 6) && HasBombchus && CanShield && IsAdult &&
-                                           (CanUse(HOOKSHOT) || CanUse(BOW) || CanUse(SLINGSHOT)) &&
-                                           CanDoGlitch(GlitchType::ActionSwap, GlitchDifficulty::ADVANCED);
-                                } }),
-                 });
-
-        areaTable[JABU_JABUS_BELLY_LIFT_UPPER] =
-            Area("Jabu Jabus Belly Lift Upper", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {}, {},
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE, { [] { return true; } }),
-                     Entrance(JABU_JABUS_BELLY_LIFT_LOWER, { [] { return true; } }),
-                 });
-
-        areaTable[JABU_JABUS_BELLY_NEAR_BOSS_ROOM] =
-            Area("Jabu Jabus Belly Near Boss Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     EventAccess(&DekuBabaSticks, { [] { return DekuBabaSticks || CanGetDekuBabaSticks(2, 0, 5); } }),
-                     EventAccess(&DekuBabaNuts, { [] { return DekuBabaNuts || CanGetDekuBabaNuts(2, 0, 5); } }),
-                 },
-                 {
-                     // Locations
-                     LocationAccess(JABU_JABUS_BELLY_GS_NEAR_BOSS, { [] { return CanAdultAttack || CanChildAttack; } }),
-                 },
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE, { [] { return true; } }),
-                     Entrance(JABU_JABUS_BELLY_BOSS_ENTRYWAY,
-                              { [] { return CanUse(BOOMERANG); },
-                                /*Glitched*/
-                                [] {
-                                    return (CanUse(HOVER_BOOTS) && (CanUse(BOW) || CanUse(SLINGSHOT))) ||
-                                           CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE) ||
-                                           (CanUse(STICKS) && CanDoGlitch(GlitchType::QPA, GlitchDifficulty::NOVICE)) ||
-                                           (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE)) ||
-                                           CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
-                                } }),
-                 });
-    }
-
-    /*---------------------------
-    |   MASTER QUEST DUNGEON    |
-    ---------------------------*/
-    if (Dungeon::JabuJabusBelly.IsMQ()) {
-        areaTable[JABU_JABUS_BELLY_MQ_BEGINNING] = Area(
-            "Jabu Jabus Belly MQ Beginning", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-            {
-                // Events
+    static constexpr auto ForEachEnemy_AboveBigOcto = [](auto& enemyCheckFn) {
+        return (CanPassEnemies(2, 0, 6, { 0 }) && enemyCheckFn(2, 0, 6, {})) ||
+               (CanPassEnemies(2, 0, 6) && enemyCheckFn(2, 0, 4, {}));
+    };
+    areaTable[JABU_JABUS_BELLY_ABOVE_BIGOCTO] = Area( //
+        "Jabu Jabus Belly Above Bigocto", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&DekuBabaSticks,
+                            { [] { return DekuBabaSticks || ForEachEnemy_AboveBigOcto(CanGetDekuBabaSticks); } }),
+                EventAccess(&DekuBabaNuts,
+                            { [] { return DekuBabaNuts || ForEachEnemy_AboveBigOcto(CanGetDekuBabaNuts); } }),
+                EventAccess(&FairyPot, { [] { return true; } }),
                 EventAccess(&NutPot, { [] { return true; } }),
             },
-            {
-                // Locations
+            .exits{
+                Entrance(JABU_JABUS_BELLY_LIFT_UPPER,
+                         {
+                             .glitchless = [] { return CanPassEnemies(2, 0, 6) && CanUse(BOOMERANG); },
+                             .glitched =
+                                 [] {
+                                     return CanPassEnemies(2, 0, 6) && HasBombchus && CanShield && IsAdult &&
+                                            (CanUse(HOOKSHOT) || CanUse(BOW) || CanUse(SLINGSHOT)) &&
+                                            CanDoGlitch(GlitchType::ActionSwap, GlitchDifficulty::ADVANCED);
+                                 },
+                         }),
+            },
+        });
+
+    areaTable[JABU_JABUS_BELLY_LIFT_UPPER] = Area( //
+        "Jabu Jabus Belly Lift Upper", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .exits{
+                Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE, { [] { return true; } }),
+                Entrance(JABU_JABUS_BELLY_LIFT_LOWER, { [] { return true; } }),
+            },
+        });
+
+    areaTable[JABU_JABUS_BELLY_NEAR_BOSS_ROOM] = Area( //
+        "Jabu Jabus Belly Near Boss Room", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&DekuBabaSticks, { [] { return DekuBabaSticks || CanGetDekuBabaSticks(2, 0, 5); } }),
+                EventAccess(&DekuBabaNuts, { [] { return DekuBabaNuts || CanGetDekuBabaNuts(2, 0, 5); } }),
+            },
+            .locations{
+                LocationAccess(JABU_JABUS_BELLY_GS_NEAR_BOSS, { [] { return CanAdultAttack || CanChildAttack; } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_LIFT_MIDDLE, { [] { return true; } }),
+                Entrance(JABU_JABUS_BELLY_BOSS_ENTRYWAY,
+                         {
+                             .glitchless = [] { return CanUse(BOOMERANG); },
+                             .glitched =
+                                 [] {
+                                     return (CanUse(HOVER_BOOTS) && (CanUse(BOW) || CanUse(SLINGSHOT))) ||
+                                            CanDoGlitch(GlitchType::HookshotClip, GlitchDifficulty::NOVICE) ||
+                                            (CanUse(STICKS) &&
+                                             CanDoGlitch(GlitchType::QPA, GlitchDifficulty::NOVICE)) ||
+                                            (Bombs && CanDoGlitch(GlitchType::ISG, GlitchDifficulty::NOVICE)) ||
+                                            CanDoGlitch(GlitchType::SuperStab, GlitchDifficulty::NOVICE);
+                                 },
+                         }),
+            },
+        });
+}
+
+static void AreaTable_Init_JabuJabusBelly_MasterQuest() {
+    areaTable[JABU_JABUS_BELLY_MQ_BEGINNING] = Area( //
+        "Jabu Jabus Belly MQ Beginning", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .events{
+                EventAccess(&NutPot, { [] { return true; } }),
+            },
+            .locations{
                 LocationAccess(JABU_JABUS_BELLY_MQ_MAP_CHEST, { [] { return CanBlastOrSmash; } }),
                 LocationAccess(JABU_JABUS_BELLY_MQ_FIRST_ROOM_SIDE_CHEST,
                                { [] { return IsChild && CanUse(SLINGSHOT); } }),
             },
-            {
-                // Exits
+            .exits{
                 Entrance(JABU_JABUS_BELLY_ENTRYWAY, { [] { return true; } }),
                 Entrance(JABU_JABUS_BELLY_MQ_MAIN, { [] {
                              return Here(JABU_JABUS_BELLY_MQ_BEGINNING, [] { return IsChild && CanUse(SLINGSHOT); });
                          } }),
-            });
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_MQ_MAIN] = Area(
-            "Jabu Jabus Belly MQ Main", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {},
-            {
-                // Locations
+    areaTable[JABU_JABUS_BELLY_MQ_MAIN] = Area( //
+        "Jabu Jabus Belly MQ Main", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .locations{
                 LocationAccess(JABU_JABUS_BELLY_MQ_SECOND_ROOM_LOWER_CHEST, { [] { return true; } }),
                 LocationAccess(JABU_JABUS_BELLY_MQ_SECOND_ROOM_UPPER_CHEST, { [] {
                                    return (IsAdult && (CanUse(HOVER_BOOTS) || CanUse(HOOKSHOT))) ||
@@ -429,16 +478,16 @@ void AreaTable_Init_JabuJabusBelly() {
                 LocationAccess(JABU_JABUS_BELLY_MQ_GS_BOOMERANG_CHEST_ROOM, { [] { return CanPlay(SongOfTime); } }),
                 // Trick: CanPlay(SongOfTime) || (LogicJabuMQSoTGS && IsChild && CanUse(BOOMERANG))
             },
-            {
-                // Exits
+            .exits{
                 Entrance(JABU_JABUS_BELLY_MQ_BEGINNING, { [] { return true; } }),
                 Entrance(JABU_JABUS_BELLY_MQ_DEPTHS, { [] { return HasExplosives && IsChild && CanUse(BOOMERANG); } }),
-            });
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_MQ_DEPTHS] = Area(
-            "Jabu Jabus Belly MQ Depths", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {},
-            {
-                // Locations
+    areaTable[JABU_JABUS_BELLY_MQ_DEPTHS] = Area( //
+        "Jabu Jabus Belly MQ Depths", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
+        {
+            .locations{
                 LocationAccess(JABU_JABUS_BELLY_MQ_FALLING_LIKE_LIKE_ROOM_CHEST, { [] { return true; } }),
                 LocationAccess(JABU_JABUS_BELLY_MQ_GS_TAILPASARAN_ROOM, { [] { return Sticks || CanUse(DINS_FIRE); } }),
                 LocationAccess(JABU_JABUS_BELLY_MQ_GS_INVISIBLE_ENEMIES_ROOM, { [] {
@@ -447,58 +496,27 @@ void AreaTable_Init_JabuJabusBelly() {
                                                [] { return IsAdult && CanUse(HOVER_BOOTS) && CanUse(HOOKSHOT); });
                                } }),
             },
-            {
-                // Exits
+            .exits{
                 Entrance(JABU_JABUS_BELLY_MQ_MAIN, { [] { return true; } }),
                 Entrance(JABU_JABUS_BELLY_MQ_BOSS_AREA,
                          { [] { return Sticks || (CanUse(DINS_FIRE) && KokiriSword); } }),
-            });
+            },
+        });
 
-        areaTable[JABU_JABUS_BELLY_MQ_BOSS_AREA] =
-            Area("Jabu Jabus Belly MQ Boss Area", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
-                 {
-                     // Events
-                     EventAccess(&FairyPot, { [] { return true; } }),
-                 },
-                 {
-                     // Locations
-                     LocationAccess(JABU_JABUS_BELLY_MQ_COW, { [] { return CanPlay(EponasSong); } }),
-                     LocationAccess(JABU_JABUS_BELLY_MQ_NEAR_BOSS_CHEST, { [] { return true; } }),
-                     LocationAccess(JABU_JABUS_BELLY_MQ_GS_NEAR_BOSS, { [] { return true; } }),
-                 },
-                 {
-                     // Exits
-                     Entrance(JABU_JABUS_BELLY_MQ_MAIN, { [] { return true; } }),
-                     Entrance(JABU_JABUS_BELLY_BOSS_ENTRYWAY, { [] { return CanUse(SLINGSHOT); } }),
-                 });
-    }
-
-    /*---------------------------
-    |         BOSS ROOM         |
-    ---------------------------*/
-    areaTable[JABU_JABUS_BELLY_BOSS_ENTRYWAY] =
-        Area("Jabu Jabus Belly Boss Entryway", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE, {}, {},
-             {
-                 // Exits
-                 Entrance(JABU_JABUS_BELLY_NEAR_BOSS_ROOM, { [] { return Dungeon::JabuJabusBelly.IsVanilla(); } }),
-                 Entrance(JABU_JABUS_BELLY_MQ_BOSS_AREA, { [] { return Dungeon::JabuJabusBelly.IsMQ(); } }),
-                 Entrance(JABU_JABUS_BELLY_BOSS_ROOM, { [] { return true; } }),
-             });
-
-    areaTable[JABU_JABUS_BELLY_BOSS_ROOM] = Area(
-        "Jabu Jabus Belly Boss Room", "Jabu Jabus Belly", NONE, NO_DAY_NIGHT_CYCLE,
+    areaTable[JABU_JABUS_BELLY_MQ_BOSS_AREA] = Area( //
+        "Jabu Jabus Belly MQ Boss Area", "Jabu Jabus Belly", JABU_JABUS_BELLY, NO_DAY_NIGHT_CYCLE,
         {
-            // Events
-            EventAccess(&JabuJabusBellyClear,
-                        { [] { return JabuJabusBellyClear || (SoulBarinade && CanUse(BOOMERANG) && CanJumpslash); } }),
-        },
-        {
-            // Locations
-            LocationAccess(JABU_JABUS_BELLY_BARINADE_HEART, { [] { return JabuJabusBellyClear; } }),
-            LocationAccess(BARINADE, { [] { return JabuJabusBellyClear; } }),
-        },
-        {
-            // Exits
-            Entrance(JABU_JABUS_BELLY_BOSS_ENTRYWAY, { [] { return false; } }),
+            .events{
+                EventAccess(&FairyPot, { [] { return true; } }),
+            },
+            .locations{
+                LocationAccess(JABU_JABUS_BELLY_MQ_COW, { [] { return CanPlay(EponasSong); } }),
+                LocationAccess(JABU_JABUS_BELLY_MQ_NEAR_BOSS_CHEST, { [] { return true; } }),
+                LocationAccess(JABU_JABUS_BELLY_MQ_GS_NEAR_BOSS, { [] { return true; } }),
+            },
+            .exits{
+                Entrance(JABU_JABUS_BELLY_MQ_MAIN, { [] { return true; } }),
+                Entrance(JABU_JABUS_BELLY_BOSS_ENTRYWAY, { [] { return CanUse(SLINGSHOT); } }),
+            },
         });
 }
