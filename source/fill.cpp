@@ -1053,7 +1053,11 @@ int Fill() {
             if (Shopsanity.IsNot(SHOPSANITY_ZERO)) { // Shopsanity 1-4, random
                 // Initialize NonShopItems
                 ItemAndPrice init;
-                init.Name           = Text{ "No Item", "Pas d'objet", "Sin objeto", "Nessun Oggetto", "Deutsch" };
+                init.Name           = Text({ .english = "No Item",
+                                             .french  = "Pas d'objet",
+                                             .spanish = "Sin objeto",
+                                             .italian = "Nessun Oggetto",
+                                             .german  = "Deutsch" });
                 init.Price          = -1;
                 init.Repurchaseable = false;
                 NonShopItems.assign(32, init);

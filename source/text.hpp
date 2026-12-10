@@ -46,9 +46,6 @@ class Text {
     Text() = default;
     Text(Translations&& translations_);
     Text(std::string generic);
-    Text(std::string english, std::string french, std::string spanish, std::string italian, std::string german);
-    Text(std::string NAenglish, std::string NAfrench, std::string NAspanish, std::string EURenglish,
-         std::string EURfrench, std::string EURspanish, std::string italian, std::string german);
 
     const RegionalVariations& GetEnglish() const {
         return translations.english;
