@@ -54,7 +54,8 @@ void** Player_EditAndRetrieveCMB(ZARInfo* zarInfo, u32 objModelIdx) {
 }
 
 void* Player_GetCustomTunicCMAB(ZARInfo* originalZarInfo, u32 originalIndex) {
-    if (gSettingsContext.customTunicColors == OFF || gActorOverlayTable[0].initInfo->objectId == OBJECT_LINK_OPENING) {
+    if (gSettingsContext.customTunicColors == OFF ||
+        gActorOverlayTable[ACTOR_PLAYER].profile->objectId == OBJECT_LINK_OPENING) {
         return ZAR_GetCMABByIndex(originalZarInfo, originalIndex);
     }
     return Object_GetCMABByIndex(OBJECT_CUSTOM_GENERAL_ASSETS,
@@ -88,7 +89,7 @@ void PlayerActor_rInit(Actor* thisx, GlobalContext* globalCtx) {
         PLAYER->currentMask = storedMask;
     }
     if (gSettingsContext.hookshotAsChild) {
-        gActorOverlayTable[ACTOR_HOOKSHOT].initInfo->objectId = (gSaveContext.linkAge == 1 ? 0x1 : 0x14);
+        gActorOverlayTable[ACTOR_HOOKSHOT].profile->objectId = (gSaveContext.linkAge == 1 ? 0x1 : 0x14);
     }
     // Trail duration is overwritten here because Grezzo decided to adjust the value for framerate by setting it to 6 in
     // the Player init function instead of changing the static initialization data.

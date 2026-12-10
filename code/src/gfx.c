@@ -17,7 +17,6 @@
 #include "settings.h"
 #include "spoiler_data.h"
 #include "string.h"
-#include "title_screen.h"
 #include "z3D/z3D.h"
 
 u32 pressed;
@@ -1359,9 +1358,6 @@ static void Gfx_ShowMultiplayerSyncMenu(void) {
 void Gfx_Init(void) {
     Draw_SetupFramebuffer();
     Draw_ClearBackbuffer();
-
-    // Setup the title screen logo edits
-    gActorOverlayTable[0x171].initInfo->init = EnMag_rInit;
 
     if (gSettingsContext.menuOpeningButton == 0)
         closingButton = BUTTON_B | BUTTON_SELECT;

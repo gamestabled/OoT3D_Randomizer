@@ -583,7 +583,7 @@ static void SoullessModels_RestoreActor(Actor* actor) {
 
 static void SoullessModels_RestoreSoul(EnemySoulId soulId) {
     for (s32 i = 0; i < ACTOR_MAX; i++) {
-        ActorInit* profile = gActorOverlayTable[i].initInfo;
+        ActorProfile* profile = gActorOverlayTable[i].profile;
         if (profile != NULL && EnemySouls_GetSoulId(profile->id) == soulId) {
             if (profile->id == ACTOR_POE) {
                 SoullessModels_RestoreObject(OBJECT_POE);
